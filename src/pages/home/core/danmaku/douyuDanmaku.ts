@@ -17,7 +17,8 @@ const utf8Encode = (str: string): Uint8Array => {
       bytes.push(0x80 | (charCode & 0x3f));
     } else {
       i++;
-      charCode = 0x10000 + (((charCode & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+      charCode =
+        0x10000 + (((charCode & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
       bytes.push(0xf0 | (charCode >> 18));
       bytes.push(0x80 | ((charCode >> 12) & 0x3f));
       bytes.push(0x80 | ((charCode >> 6) & 0x3f));
@@ -41,7 +42,7 @@ const utf8Decode = (bytes: Uint8Array): string => {
       let byte2 = bytes[i++];
       let byte3 = bytes[i++];
       result += String.fromCharCode(
-        ((byte1 & 0x0f) << 12) | ((byte2 & 0x3f) << 6) | (byte3 & 0x3f)
+        ((byte1 & 0x0f) << 12) | ((byte2 & 0x3f) << 6) | (byte3 & 0x3f),
       );
     } else {
       let byte2 = bytes[i++];
@@ -67,17 +68,18 @@ const utf8Decode = (bytes: Uint8Array): string => {
 export class DouyuDanmaku implements LiveDanmaku {
   private ws?: WebSocket;
   private messageCallback?: (msg: any) => void;
-  private heartbeatTimer?: NodeJS.Timeout;
+  private heartbeatTimer?: ReturnType<typeof setInterval>;
   private roomId?: string;
   private heartbeatInterval = 45 * 1000; // 45秒心跳
   private serverUrl = 'wss://danmuproxy.douyu.com:8506';
 
   async connect(args: any): Promise<void> {
     this.roomId = args?.toString() || args?.roomId?.toString() || args;
-    
+
     return new Promise((resolve, reject) => {
       try {
         this.ws = new WebSocket(this.serverUrl);
+        (this.ws as any).binaryType = 'arraybuffer';
 
         this.ws.onopen = () => {
           this.joinRoom();
@@ -88,22 +90,26 @@ export class DouyuDanmaku implements LiveDanmaku {
           resolve();
         };
 
-        this.ws.onmessage = (event) => {
+        this.ws.onmessage = async event => {
           if (event.data instanceof ArrayBuffer) {
             this.decodeMessage(new Uint8Array(event.data));
-          } else if (event.data instanceof Blob) {
-            event.data.arrayBuffer().then((buffer) => {
-              this.decodeMessage(new Uint8Array(buffer));
-            });
+          } else if (ArrayBuffer.isView(event.data)) {
+            const view = event.data as ArrayBufferView;
+            this.decodeMessage(
+              new Uint8Array(view.buffer, view.byteOffset, view.byteLength),
+            );
+          } else if (typeof event.data?.arrayBuffer === 'function') {
+            const buffer = await event.data.arrayBuffer();
+            this.decodeMessage(new Uint8Array(buffer));
           }
         };
 
-        this.ws.onerror = (error) => {
+        this.ws.onerror = error => {
           console.error('WebSocket 错误:', error);
           reject(error);
         };
 
-        this.ws.onclose = (event) => {
+        this.ws.onclose = event => {
           this.stopHeartbeat();
           if (this.messageCallback) {
             this.messageCallback({
@@ -134,11 +140,15 @@ export class DouyuDanmaku implements LiveDanmaku {
     if (!this.roomId || !this.ws) return;
 
     // 发送登录请求
-    const loginData = this.serializeDouyu(`type@=loginreq/roomid@=${this.roomId}/`);
+    const loginData = this.serializeDouyu(
+      `type@=loginreq/roomid@=${this.roomId}/`,
+    );
     this.ws.send(loginData);
 
     // 发送加入房间请求
-    const joinData = this.serializeDouyu(`type@=joingroup/rid@=${this.roomId}/gid@=-9999/`);
+    const joinData = this.serializeDouyu(
+      `type@=joingroup/rid@=${this.roomId}/gid@=-9999/`,
+    );
     this.ws.send(joinData);
   }
 
@@ -167,14 +177,16 @@ export class DouyuDanmaku implements LiveDanmaku {
 
       const bodyBytes = utf8Encode(body);
       const bodyLength = bodyBytes.length;
-      const packetLength = 4 + 4 + bodyLength + 1;
+      // 斗鱼长度字段不包含它自身的 4 字节，实际包还包含 12 字节头和结尾 0。
+      const declaredLength = 4 + 4 + bodyLength + 1;
+      const packetLength = declaredLength + 4;
 
       const buffer = new ArrayBuffer(packetLength);
       const view = new DataView(buffer);
 
       // 使用小端序
-      view.setUint32(0, packetLength, true); // fullMsgLength
-      view.setUint32(4, packetLength, true); // fullMsgLength2
+      view.setUint32(0, declaredLength, true); // fullMsgLength
+      view.setUint32(4, declaredLength, true); // fullMsgLength2
       view.setUint16(8, CLIENT_SEND_TO_SERVER, true); // packType
       view.setUint8(10, ENCRYPTED); // encrypted
       view.setUint8(11, RESERVED); // reserved
@@ -198,7 +210,7 @@ export class DouyuDanmaku implements LiveDanmaku {
       if (buffer.length < 9) return null;
 
       const view = new DataView(buffer.buffer, buffer.byteOffset);
-      
+
       // 读取 fullMsgLength (小端序)
       const fullMsgLength = view.getUint32(0, true);
       view.getUint32(4, true); // fullMsgLength2 (跳过)
@@ -228,6 +240,21 @@ export class DouyuDanmaku implements LiveDanmaku {
   }
 
   private decodeMessage(data: Uint8Array) {
+    try {
+      let offset = 0;
+      while (offset + 12 <= data.length) {
+        const view = new DataView(data.buffer, data.byteOffset + offset);
+        const packetLength = view.getUint32(0, true) + 4;
+        if (packetLength < 13 || offset + packetLength > data.length) break;
+        this.decodePacket(data.subarray(offset, offset + packetLength));
+        offset += packetLength;
+      }
+    } catch (error) {
+      console.error('解析斗鱼消息失败:', error);
+    }
+  }
+
+  private decodePacket(data: Uint8Array) {
     try {
       const result = this.deserializeDouyu(data);
       if (!result) {
@@ -259,7 +286,7 @@ export class DouyuDanmaku implements LiveDanmaku {
       }
     } catch (error) {
       console.error('解析斗鱼消息失败:', error);
-  }
+    }
   }
 
   // 斗鱼 STT 格式转 JSON 对象

@@ -1,6 +1,12 @@
 // 公共页面 Header 组件 - 自动处理胶囊按钮布局
 import React, { ReactNode } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, ViewStyle } from 'react-native';
+import {
+  View,
+  Text,
+  StyleSheet,
+  TouchableOpacity,
+  ViewStyle,
+} from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useHeaderLayout } from '../utils/header';
 import Icon from 'react-native-vector-icons/Feather';
@@ -59,36 +65,38 @@ const PageHeader: React.FC<PageHeaderProps> = ({
         style,
       ]}
     >
-      <View style={[styles.content, { paddingRight: Math.max(headerLayout.paddingRight, 16) }]}>
+      <View
+        style={[
+          styles.content,
+          {
+            paddingLeft: Math.max(16, headerLayout.paddingLeft),
+            paddingRight: Math.max(16, headerLayout.paddingRight),
+          },
+        ]}
+      >
         {/* 左侧：返回按钮 */}
         {shouldShowBack ? (
           <TouchableOpacity
             style={styles.backButton}
             onPress={handleBackPress}
-            hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+            accessibilityRole="button"
+            accessibilityLabel="返回"
           >
             <Icon name="arrow-left" size={24} color={textColor} />
           </TouchableOpacity>
-        ) : (
-          <View style={styles.backButtonPlaceholder} />
-        )}
+        ) : null}
 
         {/* 中间：标题 */}
         <View style={[styles.titleContainer, titleStyle]}>
-          <Text
-            style={[styles.title, { color: textColor }]}
-            numberOfLines={1}
-          >
+          <Text style={[styles.title, { color: textColor }]} numberOfLines={1}>
             {title}
           </Text>
         </View>
 
-        {/* 右侧：自定义内容或占位 */}
+        {/* 右侧：仅在有实际操作时渲染 */}
         {rightContent ? (
           <View style={styles.rightContent}>{rightContent}</View>
-        ) : (
-          <View style={styles.backButtonPlaceholder} />
-        )}
+        ) : null}
       </View>
     </View>
   );
@@ -113,14 +121,11 @@ const styles = StyleSheet.create({
     minHeight: 44,
   },
   backButton: {
-    padding: 8,
     marginRight: 8,
     justifyContent: 'center',
     alignItems: 'center',
-    minWidth: 40,
-  },
-  backButtonPlaceholder: {
-    width: 40,
+    width: 44,
+    height: 44,
   },
   titleContainer: {
     flex: 1,
@@ -137,8 +142,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     marginLeft: 8,
+    minHeight: 44,
   },
 });
 
 export default PageHeader;
-

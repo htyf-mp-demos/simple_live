@@ -1,6 +1,6 @@
 // 直播间卡片组件
 import React from 'react';
-import { View, Text, TouchableOpacity, StyleSheet, Image, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, StyleSheet, Image } from 'react-native';
 import Icon from 'react-native-vector-icons/Feather';
 import { Utils } from '../utils';
 import { LiveRoomItem } from '../pages/home/core/model/liveRoomItem';
@@ -38,9 +38,15 @@ const LiveRoomCard: React.FC<LiveRoomCardProps> = ({ site, item, onPress }) => {
         <Text style={styles.title} numberOfLines={1} ellipsizeMode="tail">
           {item.title}
         </Text>
-        <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
-          {item.userName}
-        </Text>
+        <View style={styles.metaRow}>
+          <View style={styles.anchorInfo}>
+            {site.logo ? <Image source={site.logo} style={styles.siteIcon} /> : null}
+            <Text style={styles.userName} numberOfLines={1} ellipsizeMode="tail">
+              {item.userName}
+            </Text>
+          </View>
+          <Icon name="chevron-right" size={14} color="#b4bbc6" />
+        </View>
       </View>
     </TouchableOpacity>
   );
@@ -49,18 +55,18 @@ const LiveRoomCard: React.FC<LiveRoomCardProps> = ({ site, item, onPress }) => {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: '#fff',
-    borderRadius: 8,
+    borderRadius: 12,
     overflow: 'hidden',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.1,
-    shadowRadius: 4,
-    elevation: 3,
+    shadowOpacity: 0.07,
+    shadowRadius: 8,
+    elevation: 2,
   },
   imageContainer: {
     position: 'relative',
     width: '100%',
-    height: 110,
+    aspectRatio: 16 / 9,
   },
   image: {
     width: '100%',
@@ -75,6 +81,7 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
     paddingHorizontal: 4,
     paddingBottom: 8,
+    backgroundColor: 'rgba(0, 0, 0, 0.18)',
   },
   onlineContainer: {
     flexDirection: 'row',
@@ -87,20 +94,39 @@ const styles = StyleSheet.create({
     marginLeft: 4,
   },
   content: {
-    padding: 8,
+    paddingHorizontal: 10,
+    paddingTop: 10,
+    paddingBottom: 9,
   },
   title: {
     fontSize: 14,
     fontWeight: '500',
-    marginBottom: 4,
+    marginBottom: 8,
     color: '#333',
   },
   userName: {
+    flex: 1,
     fontSize: 12,
-    color: '#666',
+    color: '#667085',
     lineHeight: 16.8,
+  },
+  metaRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+  },
+  anchorInfo: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginRight: 4,
+  },
+  siteIcon: {
+    width: 16,
+    height: 16,
+    borderRadius: 4,
+    marginRight: 6,
   },
 });
 
 export default LiveRoomCard;
-

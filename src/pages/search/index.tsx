@@ -100,7 +100,15 @@ const SearchPage = () => {
   return (
     <View style={styles.container}>
       <View style={[styles.header, { paddingTop: headerLayout.paddingTop, paddingBottom: 8 }]}>
-        <View style={[styles.searchContainer, { paddingRight: headerLayout.paddingRight }]}>
+        <View
+          style={[
+            styles.searchContainer,
+            {
+              paddingLeft: Math.max(16, headerLayout.paddingLeft),
+              paddingRight: Math.max(16, headerLayout.paddingRight),
+            },
+          ]}
+        >
           <TextInput
             style={styles.searchInput}
             placeholder="搜索直播间..."
@@ -199,7 +207,7 @@ const styles = StyleSheet.create({
   },
   searchInput: {
     flex: 1,
-    height: 40,
+    height: 44,
     borderWidth: 1,
     borderColor: '#ddd',
     borderRadius: 8,
@@ -212,7 +220,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     backgroundColor: '#3498db',
     borderRadius: 8,
-    height: 40,
+    minWidth: 44,
+    height: 44,
   },
   searchButtonText: {
     color: '#fff',
@@ -266,4 +275,3 @@ const styles = StyleSheet.create({
 });
 
 export default SearchPage;
-

@@ -36,7 +36,17 @@ const CategoryPage = () => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: headerLayout.paddingTop, paddingBottom: 8 }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: headerLayout.paddingTop,
+            paddingBottom: 8,
+            paddingLeft: headerLayout.paddingLeft,
+            paddingRight: Math.max(8, headerLayout.paddingRight),
+          },
+        ]}
+      >
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
@@ -137,4 +147,3 @@ const styles = StyleSheet.create({
 });
 
 export default CategoryPage;
-

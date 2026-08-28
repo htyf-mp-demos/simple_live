@@ -3,7 +3,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   View,
   StyleSheet,
-  Dimensions,
+  useWindowDimensions,
   RefreshControl,
   FlatList,
   ActivityIndicator,
@@ -28,18 +28,18 @@ const HomeList: React.FC<HomeListProps> = ({ site }) => {
   const [hasMore, setHasMore] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const navigation = useNavigation();
+  const { width: windowWidth } = useWindowDimensions();
 
   const crossAxisCount = useMemo(
-    () => Math.max(2, Math.floor(Dimensions.get('window').width / 200)),
-    []
+    () => Math.max(2, Math.min(6, Math.floor(windowWidth / 200))),
+    [windowWidth]
   );
 
   const itemWidth = useMemo(() => {
-    const screenWidth = Dimensions.get('window').width;
     const padding = 12 * 2; // 左右 padding
     const gap = 12 * (crossAxisCount - 1); // 列间距
-    return (screenWidth - padding - gap) / crossAxisCount;
-  }, [crossAxisCount]);
+    return (windowWidth - padding - gap) / crossAxisCount;
+  }, [crossAxisCount, windowWidth]);
 
   const loadData = useCallback(
     async (pageNum: number, isRefresh = false) => {

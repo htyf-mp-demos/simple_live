@@ -87,12 +87,22 @@ const HomePage = () => {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.header, { paddingTop: headerLayout.paddingTop, paddingBottom: 8 }]}>
+      <View
+        style={[
+          styles.header,
+          {
+            paddingTop: headerLayout.paddingTop,
+            paddingBottom: 8,
+            paddingLeft: headerLayout.paddingLeft,
+            paddingRight: Math.max(8, headerLayout.paddingRight),
+          },
+        ]}
+      >
         <ScrollView
           horizontal
           showsHorizontalScrollIndicator={false}
           style={styles.tabContainer}
-          contentContainerStyle={[styles.tabContent, { paddingRight: headerLayout.paddingRight }]}
+          contentContainerStyle={styles.tabContent}
         >
           {supportSites.map((site, index) => (
             <TouchableOpacity
@@ -125,7 +135,7 @@ const HomePage = () => {
           ))}
         </ScrollView>
         <TouchableOpacity
-          style={[styles.searchButton, { marginRight: Math.max(headerLayout.paddingRight, 8) }]}
+          style={styles.searchButton}
           onPress={toSearch}
           activeOpacity={0.7}
         >
@@ -159,9 +169,9 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 1 },
-    shadowOpacity: 0.05,
-    shadowRadius: 2,
-    elevation: 2,
+    shadowOpacity: 0.04,
+    shadowRadius: 6,
+    elevation: 1,
   },
   tabContainer: {
     flex: 1,
@@ -176,12 +186,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingVertical: 10,
     marginHorizontal: 4,
-    borderRadius: 8,
+    borderRadius: 18,
   },
   tabItemActive: {
-    backgroundColor: '#f0f7ff',
+    backgroundColor: '#eaf4fd',
   },
   tabIcon: {
     width: 24,
@@ -199,7 +209,10 @@ const styles = StyleSheet.create({
     fontWeight: '600',
   },
   searchButton: {
-    padding: 12,
+    width: 44,
+    height: 44,
+    justifyContent: 'center',
+    alignItems: 'center',
     marginRight: 8,
     borderRadius: 8,
   },

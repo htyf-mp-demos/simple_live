@@ -1,6 +1,7 @@
 import { LiveDanmaku } from '../interface/liveDanmaku';
 import { LiveMessage } from '../model/liveMessage';
 import { LiveSuperChatMessage } from '../interface/liveSuperChatMessage';
+import { inflate } from 'pako';
 
 // React Native 兼容的 UTF-8 编码/解码工具
 const utf8Encode = (str: string): Uint8Array => {
@@ -19,7 +20,8 @@ const utf8Encode = (str: string): Uint8Array => {
     } else {
       // 代理对
       i++;
-      charCode = 0x10000 + (((charCode & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
+      charCode =
+        0x10000 + (((charCode & 0x3ff) << 10) | (str.charCodeAt(i) & 0x3ff));
       bytes.push(0xf0 | (charCode >> 18));
       bytes.push(0x80 | ((charCode >> 12) & 0x3f));
       bytes.push(0x80 | ((charCode >> 6) & 0x3f));
@@ -43,7 +45,7 @@ const utf8Decode = (bytes: Uint8Array): string => {
       let byte2 = bytes[i++];
       let byte3 = bytes[i++];
       result += String.fromCharCode(
-        ((byte1 & 0x0f) << 12) | ((byte2 & 0x3f) << 6) | (byte3 & 0x3f)
+        ((byte1 & 0x0f) << 12) | ((byte2 & 0x3f) << 6) | (byte3 & 0x3f),
       );
     } else {
       let byte2 = bytes[i++];
@@ -78,47 +80,49 @@ interface BilibiliDanmakuArgs {
 export class BilibiliDanmaku implements LiveDanmaku {
   private ws?: WebSocket;
   private messageCallback?: (msg: any) => void;
-  private heartbeatTimer?: NodeJS.Timeout;
+  private heartbeatTimer?: ReturnType<typeof setInterval>;
   private args?: BilibiliDanmakuArgs;
   private heartbeatInterval = 60 * 1000; // 60秒心跳
 
   async connect(args: any): Promise<void> {
     this.args = args as BilibiliDanmakuArgs;
     const wsUrl = `wss://${args.serverHost}/sub`;
-    
+
     return new Promise((resolve, reject) => {
       try {
         this.ws = new WebSocket(wsUrl, [], {
           headers: args.cookie ? { cookie: args.cookie } : undefined,
         } as any);
+        (this.ws as any).binaryType = 'arraybuffer';
 
-    this.ws.onopen = () => {
+        this.ws.onopen = () => {
           // 发送进房包
           this.joinRoom();
           // 开始心跳
           this.startHeartbeat();
           resolve();
-    };
+        };
 
-    this.ws.onmessage = (event) => {
+        this.ws.onmessage = async event => {
           if (event.data instanceof ArrayBuffer) {
             this.decodeMessage(new Uint8Array(event.data));
-          } else if (event.data instanceof Blob) {
-            event.data.arrayBuffer().then((buffer) => {
-              this.decodeMessage(new Uint8Array(buffer));
-            });
-          } else {
-            // 文本消息（不应该出现）
-            console.warn('收到文本消息:', event.data);
+          } else if (ArrayBuffer.isView(event.data)) {
+            const view = event.data as ArrayBufferView;
+            this.decodeMessage(
+              new Uint8Array(view.buffer, view.byteOffset, view.byteLength),
+            );
+          } else if (typeof event.data?.arrayBuffer === 'function') {
+            const buffer = await event.data.arrayBuffer();
+            this.decodeMessage(new Uint8Array(buffer));
           }
         };
 
-        this.ws.onerror = (error) => {
+        this.ws.onerror = error => {
           console.error('WebSocket 错误:', error);
           reject(error);
         };
 
-        this.ws.onclose = (event) => {
+        this.ws.onclose = event => {
           this.stopHeartbeat();
           if (this.messageCallback) {
             this.messageCallback({
@@ -207,21 +211,46 @@ export class BilibiliDanmaku implements LiveDanmaku {
 
   private decodeMessage(data: Uint8Array) {
     try {
-      if (data.length < 16) return;
+      let offset = 0;
+      while (offset + 16 <= data.length) {
+        const view = new DataView(data.buffer, data.byteOffset + offset);
+        const packetLength = view.getUint32(0, false);
+        const headerLength = view.getUint16(4, false);
+        if (
+          packetLength < headerLength ||
+          headerLength < 16 ||
+          offset + packetLength > data.length
+        ) {
+          break;
+        }
+        const protocolVersion = view.getUint16(6, false);
+        const operation = view.getUint32(8, false);
+        const body = data.subarray(
+          offset + headerLength,
+          offset + packetLength,
+        );
+        this.decodePacket(operation, protocolVersion, body);
+        offset += packetLength;
+      }
+    } catch (error) {
+      console.error('解析消息失败:', error);
+    }
+  }
 
-      const view = new DataView(data.buffer, data.byteOffset);
-      
-      // 协议版本 (offset 6, 2 bytes)
-      const protocolVersion = view.getUint16(6, false);
-      // 操作类型 (offset 8, 4 bytes)
-      const operation = view.getUint32(8, false);
-      // 内容 (offset 16)
-      const body = data.slice(16);
-
+  private decodePacket(
+    operation: number,
+    protocolVersion: number,
+    body: Uint8Array,
+  ) {
+    try {
       if (operation === 3) {
         // 心跳回应，内容为房间人气值
         if (body.length >= 4) {
-          const online = view.getUint32(16, false);
+          const online = new DataView(
+            body.buffer,
+            body.byteOffset,
+            body.byteLength,
+          ).getUint32(0, false);
           if (this.messageCallback) {
             this.messageCallback({
               type: 'online',
@@ -249,10 +278,7 @@ export class BilibiliDanmaku implements LiveDanmaku {
     try {
       // 根据协议版本处理
       if (protocolVersion === 2) {
-        // zlib 压缩（React Native 中需要额外库）
-        // 压缩数据无法直接解析，需要先解压
-        // 暂时跳过，避免解析错误
-        console.debug('收到 zlib 压缩数据，跳过（需要解压库支持）');
+        this.decodeMessage(inflate(body));
         return;
       } else if (protocolVersion === 3) {
         // brotli 压缩（React Native 中需要额外库）
@@ -264,10 +290,12 @@ export class BilibiliDanmaku implements LiveDanmaku {
 
       // 协议版本 0 或 1，直接解析 JSON
       const text = utf8Decode(body);
-      
+
       // 分割多个 JSON 对象（以控制字符分隔）
-      const groups = text.split(/[\x00-\x1f]+/).filter((item) => item.length > 2 && item.startsWith('{'));
-      
+      const groups = text
+        .split(/[\x00-\x1f]+/)
+        .filter(item => item.length > 2 && item.startsWith('{'));
+
       for (const jsonStr of groups) {
         try {
           this.parseMessage(jsonStr);
@@ -308,7 +336,8 @@ export class BilibiliDanmaku implements LiveDanmaku {
         // 超级留言
         if (obj.data) {
           const sc: LiveSuperChatMessage = {
-            backgroundBottomColor: obj.data.background_bottom_color?.toString() || '',
+            backgroundBottomColor:
+              obj.data.background_bottom_color?.toString() || '',
             backgroundColor: obj.data.background_color?.toString() || '',
             endTime: new Date(obj.data.end_time * 1000),
             face: `${obj.data.user_info?.face || ''}@200w.jpg`,

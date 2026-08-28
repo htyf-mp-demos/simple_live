@@ -471,4 +471,4 @@ export class BilibiliSite {
       return urlObj.query;
     }
   }
-} 
+}

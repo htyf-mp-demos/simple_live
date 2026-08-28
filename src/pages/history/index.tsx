@@ -13,9 +13,7 @@ import {
 } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { Swipeable } from 'react-native-gesture-handler';
 import PageHeader from '../../components/PageHeader';
-import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Icon from 'react-native-vector-icons/Feather';
 import { Image } from 'react-native';
 import { DBService } from '../../services/DBService';
@@ -78,23 +76,11 @@ const HistoryPage = () => {
     }
   };
 
-  const renderRightActions = (item: History) => {
-    return (
-      <TouchableOpacity
-        style={styles.deleteAction}
-        onPress={async () => {
-          const result = await Utils.showAlertDialog(
-            '确定要删除此记录吗?',
-            { title: '删除记录' }
-          );
-          if (result) {
-            await handleRemoveItem(item);
-          }
-        }}
-      >
-        <Icon name="trash-2" size={24} color="#fff" />
-      </TouchableOpacity>
-    );
+  const confirmRemoveItem = async (item: History) => {
+    const result = await Utils.showAlertDialog('确定要删除此记录吗?', {
+      title: '删除记录',
+    });
+    if (result) await handleRemoveItem(item);
   };
 
   const renderItem = ({ item }: { item: History }) => {
@@ -142,19 +128,11 @@ const HistoryPage = () => {
 
     // 列表布局
     return (
-      <Swipeable renderRightActions={() => renderRightActions(item)}>
+      <View style={styles.listRow}>
         <TouchableOpacity
           style={styles.listItem}
           onPress={() => handleItemPress(item)}
-          onLongPress={async () => {
-            const result = await Utils.showAlertDialog(
-              '确定要删除此记录吗?',
-              { title: '删除记录' }
-            );
-            if (result) {
-              await handleRemoveItem(item);
-            }
-          }}
+          onLongPress={() => confirmRemoveItem(item)}
         >
           <NetImage
             picUrl={item.face}
@@ -181,12 +159,20 @@ const HistoryPage = () => {
             </View>
           </View>
         </TouchableOpacity>
-      </Swipeable>
+        <TouchableOpacity
+          style={styles.deleteButton}
+          onPress={() => confirmRemoveItem(item)}
+          accessibilityRole="button"
+          accessibilityLabel={`删除 ${item.userName} 的观看记录`}
+        >
+          <Icon name="trash-2" size={20} color="#e74c3c" />
+        </TouchableOpacity>
+      </View>
     );
   };
 
   return (
-    <GestureHandlerRootView style={styles.container}>
+    <View style={styles.container}>
       <PageHeader
         title="观看记录"
         rightContent={
@@ -228,7 +214,7 @@ const HistoryPage = () => {
           }
         />
       )}
-    </GestureHandlerRootView>
+    </View>
   );
 };
 
@@ -264,13 +250,19 @@ const styles = StyleSheet.create({
   list: {
     padding: 12,
   },
+  listRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomWidth: 1,
+    borderBottomColor: '#f0f0f0',
+    backgroundColor: '#fff',
+  },
   listItem: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     paddingVertical: 12,
     paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
     backgroundColor: '#fff',
   },
   listItemContent: {
@@ -339,11 +331,14 @@ const styles = StyleSheet.create({
     fontSize: 12,
     color: '#999',
   },
-  deleteAction: {
-    backgroundColor: '#f44336',
+  deleteButton: {
     justifyContent: 'center',
     alignItems: 'center',
-    width: 80,
+    width: 44,
+    height: 44,
+    marginRight: 8,
+    borderRadius: 22,
+    backgroundColor: '#fff1f0',
   },
   centerContainer: {
     flex: 1,
@@ -357,4 +352,3 @@ const styles = StyleSheet.create({
 });
 
 export default HistoryPage;
-

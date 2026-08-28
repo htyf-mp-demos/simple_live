@@ -1,13 +1,23 @@
 import axios from 'axios';
-import { asT } from '../common/convertHelper';
-import { Alert } from 'react-native';
+import { standaloneMd5Source } from '../common/standaloneMd5';
+
+const DOUYU_USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.43';
+
+function decodeHtmlEntities(value: string): string {
+  return value
+    .replace(/&amp;/g, '&')
+    .replace(/&#38;/g, '&')
+    .replace(/&quot;/g, '"')
+    .replace(/&#39;/g, "'");
+}
 
 export class DouyuSite {
-  id = "douyu";
-  name = "斗鱼直播";
+  id = 'douyu';
+  name = '斗鱼直播';
 
   async getCategories() {
-    const resp = await axios.get("https://m.douyu.com/api/cate/list");
+    const resp = await axios.get('https://m.douyu.com/api/cate/list');
     const result = resp.data;
     const categories = [];
     const subCateList = result.data.cate2Info as Array<any>;
@@ -34,7 +44,9 @@ export class DouyuSite {
   }
 
   async getCategoryRooms(category: any, page = 1) {
-    const resp = await axios.get(`https://www.douyu.com/gapi/rkc/directory/mixList/2_${category.id}/${page}`);
+    const resp = await axios.get(
+      `https://www.douyu.com/gapi/rkc/directory/mixList/2_${category.id}/${page}`,
+    );
     const result = resp.data;
     const items = [];
     for (const item of result.data.rl) {
@@ -54,29 +66,17 @@ export class DouyuSite {
   async getPlayQualities(detail: any) {
     let data = detail.data.toString();
     data += `&cdn=&rate=-1&ver=Douyu_225063005&iar=1&ive=1&hevc=0&fa=0`;
-    
-    // 将查询参数字符串转换为JSON对象
-    const dataObj: Record<string, string> = {};
-    const params = data.split('&');
-    for (const param of params) {
-      const [key, value] = param.split('=');
-      if (key && value !== undefined) {
-        dataObj[key] = value;
-      }
-    }
-    
-    console.log('转换后的JSON数据:', JSON.stringify(dataObj, null, 2));
+
     const resp = await axios.post(
       `https://www.douyu.com/lapi/live/getH5Play/${detail.roomId}`,
-      dataObj,
+      data,
       {
-        headers: { 
-          'referer': `https://www.douyu.com/${detail.roomId}/`,
+        headers: {
+          referer: `https://www.douyu.com/${detail.roomId}/`,
           'Content-Type': 'application/x-www-form-urlencoded',
-          'user-agent':
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.43"
+          'user-agent': DOUYU_USER_AGENT,
         },
-      }
+      },
     );
     const result = resp.data;
     const cdns = [];
@@ -84,8 +84,8 @@ export class DouyuSite {
       cdns.push(item.cdn.toString());
     }
     cdns.sort((a, b) => {
-      if (a.startsWith("scdn") && !b.startsWith("scdn")) return 1;
-      if (!a.startsWith("scdn") && b.startsWith("scdn")) return -1;
+      if (a.startsWith('scdn') && !b.startsWith('scdn')) return 1;
+      if (!a.startsWith('scdn') && b.startsWith('scdn')) return -1;
       return 0;
     });
     const qualities = [];
@@ -106,7 +106,6 @@ export class DouyuSite {
       const url = await this.getPlayUrl(detail.roomId, args, data.rate, item);
       if (url) urls.push(url);
     }
-    console.error('urls', urls);
     return { urls };
   }
 
@@ -117,40 +116,42 @@ export class DouyuSite {
       data,
       {
         headers: {
-          'referer': `https://www.douyu.com/${roomId}`,
-          'user-agent': "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.43",
-          'Content-Type': 'application/x-www-form-urlencoded'
-        }
-      }
+          referer: `https://www.douyu.com/${roomId}`,
+          'user-agent': DOUYU_USER_AGENT,
+          'Content-Type': 'application/x-www-form-urlencoded',
+        },
+      },
     );
     const result = resp.data;
-    if (!result.data) return "";
-    return `${result.data.rtmp_url}/${result.data.rtmp_live.toString()}`;
+    if (!result.data) return '';
+    return `${result.data.rtmp_url}/${decodeHtmlEntities(result.data.rtmp_live.toString())}`;
   }
 
   async getRecommendRooms(page = 1) {
     try {
-    const resp = await axios.get(`https://www.douyu.com/japi/weblist/apinc/allpage/6/${page}`);
-    const result = resp.data;
-      
+      const resp = await axios.get(
+        `https://www.douyu.com/japi/weblist/apinc/allpage/6/${page}`,
+      );
+      const result = resp.data;
+
       if (!result || !result.data || !result.data.rl) {
         console.warn('Douyu API returned invalid data:', result);
         return { hasMore: false, items: [] };
       }
-      
-    const items = [];
-    for (const item of result.data.rl) {
+
+      const items = [];
+      for (const item of result.data.rl) {
         if (!item || item.type !== 1) continue;
-      items.push({
+        items.push({
           cover: item.rs16?.toString() || '',
           online: item.ol || 0,
           roomId: item.rid?.toString() || '',
           title: item.rn?.toString() || '',
           userName: item.nn?.toString() || '',
-      });
-    }
+        });
+      }
       const hasMore = page < (result.data.pgcnt || 0);
-    return { hasMore, items };
+      return { hasMore, items };
     } catch (error) {
       console.error('Douyu getRecommendRooms error:', error);
       return { hasMore: false, items: [] };
@@ -163,10 +164,10 @@ export class DouyuSite {
       `https://www.douyu.com/swf_api/homeH5Enc?rids=${roomId}`,
       {
         headers: {
-          'referer': `https://www.douyu.com/${roomId}`,
-          'user-agent': "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.43"
-        }
-      }
+          referer: `https://www.douyu.com/${roomId}`,
+          'user-agent': DOUYU_USER_AGENT,
+        },
+      },
     );
     const crptext = jsEncResult.data.data[`room${roomId}`].toString();
     return {
@@ -177,7 +178,7 @@ export class DouyuSite {
       userName: roomInfo.owner_name.toString(),
       userAvatar: roomInfo.owner_avatar.toString(),
       introduction: roomInfo.show_details.toString(),
-      notice: "",
+      notice: '',
       status: roomInfo.show_status === 1 && roomInfo.videoLoop !== 1,
       danmakuData: roomInfo.room_id.toString(),
       data: await this.getPlayArgs(crptext, roomInfo.room_id.toString()),
@@ -189,60 +190,62 @@ export class DouyuSite {
   async _getRoomInfo(roomId) {
     const resp = await axios.get(`https://www.douyu.com/betard/${roomId}`, {
       headers: {
-        'referer': `https://www.douyu.com/${roomId}`,
-        'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.43',
-      }
+        referer: `https://www.douyu.com/${roomId}`,
+        'user-agent':
+          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.43',
+      },
     });
 
     const result = resp.data;
-    return typeof result === "string" ? JSON.parse(result).room : result.room;
+    return typeof result === 'string' ? JSON.parse(result).room : result.room;
   }
 
   async getPlayArgs(html: string, rid: string): Promise<string> {
-    
-    // 取加密的js
-    const regex = /(vdwdae325w_64we[\s\S]*function ub98484234[\s\S]*?)function/m;
-    const match = html.match(regex);
-    if (match && match[1]) {
-      html = match[1];
-    } else {
-      html = "";
+    const did = '10000000000000000000000000001501';
+    const time = Math.round(Date.now() / 1000).toString();
+    const executableHtml = html.replace(
+      /eval\(strc\)/g,
+      `eval((function(source) {
+        var cryptoName = 'Crypto' + 'JS';
+        var md5Source = ${JSON.stringify(standaloneMd5Source)};
+        var prelude = 'var md5Compat = function(value) {' +
+          'var digest = (' + md5Source + ')(value);' +
+          'return { toString: function() { return digest; } };' +
+        '};';
+        return prelude + source.split(cryptoName + '.MD5').join('md5Compat');
+      })(strc))`,
+    );
+    const signer = new Function(
+      'rid',
+      'did',
+      'time',
+      `${executableHtml}\nreturn ub98484234(rid, did, time);`,
+    );
+    const result = signer(rid, did, time);
+    if (typeof result !== 'string' || result.length === 0) {
+      throw new Error('斗鱼播放签名生成失败');
     }
-    
-    html = html.replace(/eval.*?;}/g, "strc;}");
-
-    console.error('html', html);
-    console.error('rid', rid);
-    
-    try {
-      const result = await axios.post(
-        "http://alive.nsapps.cn/api/AllLive/DouyuSign",
-        { html, rid }
-      );
-      if (result.data.code === 0) {
-        return result.data.data.toString();
-      }
-    } catch (error) {
-      console.error('获取播放参数失败:', error.toString());
-    }
-    
-    return "";
+    return result;
   }
 
   async searchRooms(keyword, page = 1) {
     const did = this.generateRandomString(32);
-    const resp = await axios.get("https://www.douyu.com/japi/search/api/searchShow", {
-      params: {
-        kw: keyword,
-        page,
-        pageSize: 20,
+    const resp = await axios.get(
+      'https://www.douyu.com/japi/search/api/searchShow',
+      {
+        params: {
+          kw: keyword,
+          page,
+          pageSize: 20,
+        },
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.51',
+          referer: 'https://www.douyu.com/search/',
+          Cookie: `dy_did=${did};acf_did=${did}`,
+        },
       },
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.51',
-        'referer': 'https://www.douyu.com/search/',
-        'Cookie': `dy_did=${did};acf_did=${did}`
-      },
-    });
+    );
     const result = resp.data;
     if (result.error !== 0) throw new Error(result.msg);
     const items = [];
@@ -261,24 +264,29 @@ export class DouyuSite {
 
   async searchAnchors(keyword, page = 1) {
     const did = this.generateRandomString(32);
-    const resp = await axios.get("https://www.douyu.com/japi/search/api/searchUser", {
-      params: {
-        kw: keyword,
-        page,
-        pageSize: 20,
-        filterType: 1,
+    const resp = await axios.get(
+      'https://www.douyu.com/japi/search/api/searchUser',
+      {
+        params: {
+          kw: keyword,
+          page,
+          pageSize: 20,
+          filterType: 1,
+        },
+        headers: {
+          'User-Agent':
+            'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.51',
+          referer: 'https://www.douyu.com/search/',
+          Cookie: `dy_did=${did};acf_did=${did}`,
+        },
       },
-      headers: {
-        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/114.0.0.0 Safari/537.36 Edg/114.0.1823.51',
-        'referer': 'https://www.douyu.com/search/',
-        'Cookie': `dy_did=${did};acf_did=${did}`
-      },
-    });
+    );
     const result = resp.data;
     const items = [];
     for (const item of result.data.relateUser) {
-      const liveStatus = (parseInt(item.anchorInfo.isLive.toString()) || 0) === 1;
-      const roomType = (parseInt(item.anchorInfo.roomType.toString()) || 0);
+      const liveStatus =
+        (parseInt(item.anchorInfo.isLive.toString()) || 0) === 1;
+      const roomType = parseInt(item.anchorInfo.roomType.toString()) || 0;
       items.push({
         roomId: item.anchorInfo.rid.toString(),
         avatar: item.anchorInfo.avatar.toString(),
@@ -296,7 +304,7 @@ export class DouyuSite {
   }
 
   generateRandomString(length) {
-    let result = "";
+    let result = '';
     for (let i = 0; i < length; i++) {
       result += Math.floor(Math.random() * 16).toString(16);
     }
@@ -305,8 +313,8 @@ export class DouyuSite {
 
   parseHotNum(hn) {
     try {
-      let num = parseFloat(hn.replace("万", ""));
-      if (hn.includes("万")) num *= 10000;
+      let num = parseFloat(hn.replace('万', ''));
+      if (hn.includes('万')) num *= 10000;
       return Math.round(num);
     } catch {
       return -999;
@@ -317,4 +325,4 @@ export class DouyuSite {
     // 尚不支持
     return [];
   }
-} 
+}

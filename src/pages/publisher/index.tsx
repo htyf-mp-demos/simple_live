@@ -24,7 +24,16 @@ export function StreamScreen({
 }) {
   const headerLayout = useHeaderLayout();
   const overlayTop = headerLayout.paddingTop + 8;
-  const overlayRight = Math.max(headerLayout.paddingRight, 16);
+  const overlayRowHeight = 44;
+  const overlayGap = 8;
+  const rightForOverlayRow = (top: number) =>
+    Math.max(
+      16,
+      headerLayout.getRightInsetForRange(top, top + overlayRowHeight),
+    );
+  const overlayRight = rightForOverlayRow(overlayTop);
+  const secondOverlayTop = overlayTop + overlayRowHeight + overlayGap;
+  const thirdOverlayTop = secondOverlayTop + overlayRowHeight + overlayGap;
 
   const [url, setUrl] = useState(DEFAULT_RTMP_URL);
   const [logsOpen, setLogsOpen] = useState(false);
@@ -292,11 +301,12 @@ export function StreamScreen({
         <TouchableOpacity
           style={{
             position: 'absolute',
-            top: overlayTop + headerLayout.height + 8,
-            right: overlayRight,
+            top: secondOverlayTop,
+            right: rightForOverlayRow(secondOverlayTop),
             backgroundColor: 'rgba(0,0,0,0.55)',
             paddingHorizontal: 14,
-            paddingVertical: 9,
+            minHeight: 44,
+            justifyContent: 'center',
             borderRadius: 18,
           }}
           onPress={() => navigation.navigate('SecondScreen')}
@@ -311,11 +321,12 @@ export function StreamScreen({
         <TouchableOpacity
           style={{
             position: 'absolute',
-            top: overlayTop + (headerLayout.height + 8) * 2,
-            right: overlayRight,
+            top: thirdOverlayTop,
+            right: rightForOverlayRow(thirdOverlayTop),
             backgroundColor: 'rgba(180,40,40,0.7)',
             paddingHorizontal: 14,
-            paddingVertical: 9,
+            minHeight: 44,
+            justifyContent: 'center',
             borderRadius: 18,
           }}
           onPress={() => {

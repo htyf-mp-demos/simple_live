@@ -1,54 +1,93 @@
-// Header 工具函数 - 处理胶囊按钮布局
 import { useMemo } from 'react';
-import { Dimensions } from 'react-native';
-import jssdk from '@htyf-mp/js-sdk';
+import { PixelRatio, useWindowDimensions } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import jssdk from '@htyf-mp/js-sdk';
+
+import {
+  DEFAULT_CAPSULE_GAP,
+  DEFAULT_TOUCH_HEIGHT,
+  calculateHeaderRowLayout,
+  capsuleRightInsetForRange,
+  normalizeCapsuleRect,
+  type CapsuleRect,
+} from './headerLayout';
+
+export {
+  calculateHeaderRowLayout,
+  capsuleRightInsetForRange,
+  normalizeCapsuleRect,
+} from './headerLayout';
 
 export interface HeaderLayout {
   paddingTop: number;
+  paddingLeft: number;
   paddingRight: number;
   height: number;
-  rightOffset: number; // 右侧偏移量，用于避免被胶囊按钮遮挡
+  rightOffset: number;
+  contentRight: number;
+  capsule: CapsuleRect | null;
+  getRightInsetForRange: (
+    top: number,
+    bottom: number,
+    gap?: number,
+  ) => number;
 }
 
-/**
- * 获取 Header 布局信息，考虑胶囊按钮位置
- * @returns Header 布局信息
- */
 export function useHeaderLayout(): HeaderLayout {
   const insets = useSafeAreaInsets();
-  const menuButton = useMemo(() => {
-    return jssdk.getMenuButtonBoundingClientRect();
-  }, []);
+  const viewport = useWindowDimensions();
+  const pixelRatio = PixelRatio.get();
+
+  const capsule = useMemo(() => {
+    try {
+      return normalizeCapsuleRect(
+        jssdk.getMenuButtonBoundingClientRect(),
+        viewport,
+        pixelRatio,
+      );
+    } catch {
+      return null;
+    }
+  }, [pixelRatio, viewport.height, viewport.width]);
 
   return useMemo(() => {
-    const screenWidth = Dimensions.get('window').width;
-    // 计算右侧需要留出的空间，避免被胶囊按钮遮挡
-    // menuButton.left 是胶囊按钮左边距屏幕左边的距离
-    // screenWidth - menuButton.left 是从胶囊按钮左边到屏幕右边的距离
-    let rightOffset = 0;
-    
-    // 只有当胶囊按钮信息有效时才计算
-    if (menuButton && menuButton.left > 0 && menuButton.left < screenWidth) {
-      rightOffset = screenWidth - menuButton.left;
-      // 限制最大偏移量，避免过度压缩内容（最多留出 120px）
-      rightOffset = Math.min(rightOffset, 120);
-    }
+    const paddingTop = insets.top;
+    const row = calculateHeaderRowLayout({
+      viewportWidth: viewport.width,
+      capsule,
+      rowTop: paddingTop,
+      rowHeight: DEFAULT_TOUCH_HEIGHT,
+    });
+    const paddingRight = Math.max(insets.right, row.rightInset);
+    const getRightInsetForRange = (
+      top: number,
+      bottom: number,
+      gap = DEFAULT_CAPSULE_GAP,
+    ) =>
+      Math.max(
+        insets.right,
+        capsuleRightInsetForRange(
+          capsule,
+          viewport.width,
+          top,
+          bottom,
+          gap,
+        ),
+      );
 
     return {
-      paddingTop: Math.max(menuButton.top || 0, insets.top),
-      paddingRight: rightOffset > 0 ? rightOffset + 8 : 0, // 额外加 8px 间距
-      height: menuButton.height || 44,
-      rightOffset: rightOffset > 0 ? rightOffset : 0,
+      paddingTop,
+      paddingLeft: insets.left,
+      paddingRight,
+      height: paddingTop + DEFAULT_TOUCH_HEIGHT,
+      rightOffset: paddingRight,
+      contentRight: viewport.width - paddingRight,
+      capsule,
+      getRightInsetForRange,
     };
-  }, [menuButton, insets.top]);
+  }, [capsule, insets.left, insets.right, insets.top, viewport.width]);
 }
 
-/**
- * 获取胶囊按钮信息（非 Hook 版本）
- * @returns 胶囊按钮布局信息
- */
 export function getMenuButtonLayout() {
   return jssdk.getMenuButtonBoundingClientRect();
 }
-

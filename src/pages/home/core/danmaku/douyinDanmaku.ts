@@ -2,6 +2,15 @@
 import { LiveDanmaku } from '../interface/liveDanmaku';
 import { LiveMessage } from '../model/liveMessage';
 import { WebScoketUtils } from '../common/webSocketUtils';
+import { encodeUtf8 } from '../common/protobuf';
+import { ungzip } from 'pako';
+import {
+  decodeChatMessage,
+  decodePushFrame,
+  decodeResponse,
+  decodeRoomUserSeqMessage,
+  encodePushFrame,
+} from './douyinProto';
 
 const kDefaultUserAgent =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/125.0.0.0 Safari/537.36 Edg/125.0.0.0";
@@ -16,7 +25,7 @@ export interface DouyinDanmakuArgs {
 export class DouyinDanmaku implements LiveDanmaku {
   private ws: WebScoketUtils | null = null;
   private messageCallback: ((msg: LiveMessage) => void) | null = null;
-  private heartbeatTimer: NodeJS.Timeout | null = null;
+  private heartbeatTimer: ReturnType<typeof setInterval> | null = null;
   private heartbeatTime = 10 * 1000; // 10秒心跳
   private serverUrl = "wss://webcast3-ws-web-lq.douyin.com/webcast/im/push/v2/";
   private danmakuArgs: DouyinDanmakuArgs | null = null;
@@ -85,6 +94,8 @@ export class DouyinDanmaku implements LiveDanmaku {
       },
       onOpen: () => {
         this.joinRoom();
+        this.startHeartbeat();
+        this.messageCallback?.({ type: 'ready', content: '', userName: '' });
       },
       onMessage: (data: ArrayBuffer) => {
         this.decodeMessage(data);
@@ -93,13 +104,16 @@ export class DouyinDanmaku implements LiveDanmaku {
         console.error('抖音弹幕 WebSocket 错误:', error);
       },
       onClose: () => {
-        console.log('抖音弹幕 WebSocket 关闭');
         this.stopHeartbeat();
+        this.messageCallback?.({
+          type: 'close',
+          content: '抖音弹幕连接已断开，正在尝试重连',
+          userName: '',
+        });
       },
     });
 
     await this.ws.connect();
-    this.startHeartbeat();
   }
 
   async disconnect(): Promise<void> {
@@ -132,13 +146,8 @@ export class DouyinDanmaku implements LiveDanmaku {
   private heartbeat(): void {
     if (!this.ws) return;
 
-    // 抖音心跳消息需要 protobuf 编码
-    // 暂时发送空消息，需要完整的 protobuf 实现
     try {
-      // TODO: 实现 protobuf PushFrame 编码
-      // const pushFrame = PushFrame.create({ payloadType: 'hb' });
-      // this.ws.send(pushFrame.toArrayBuffer());
-      console.debug('抖音弹幕心跳（需要 protobuf 支持）');
+      this.ws.send(encodePushFrame('hb'));
     } catch (error) {
       console.error('抖音弹幕心跳失败:', error);
     }
@@ -147,33 +156,21 @@ export class DouyinDanmaku implements LiveDanmaku {
   private joinRoom(): void {
     if (!this.ws) return;
 
-    // 加入房间消息也需要 protobuf 编码
-    // 暂时发送心跳消息作为占位
     this.heartbeat();
   }
 
-  private decodeMessage(data: ArrayBuffer): void {
+  decodeMessage(data: ArrayBuffer): void {
     try {
-      // 抖音使用 protobuf 协议，需要解析 PushFrame
-      // TODO: 实现 protobuf PushFrame 解码
-      // const pushFrame = PushFrame.decode(new Uint8Array(data));
-      // const decompressed = gzip.decode(pushFrame.payload);
-      // const response = Response.decode(decompressed);
-      
-      // 暂时跳过，需要完整的 protobuf 库支持
-      console.debug('抖音弹幕消息（需要 protobuf 支持）:', data.byteLength, 'bytes');
-      
-      // 示例：解析消息
-      // if (response.needAck) {
-      //   this.sendAck(pushFrame.logId, response.internalExt);
-      // }
-      // for (const msg of response.messagesList) {
-      //   if (msg.method === 'WebcastChatMessage') {
-      //     this.unPackWebcastChatMessage(msg.payload);
-      //   } else if (msg.method === 'WebcastRoomUserSeqMessage') {
-      //     this.unPackWebcastRoomUserSeqMessage(msg.payload);
-      //   }
-      // }
+      const frame = decodePushFrame(new Uint8Array(data));
+      const response = decodeResponse(ungzip(frame.payload));
+      if (response.needAck) this.sendAck(frame.logId, response.internalExt);
+      for (const message of response.messages) {
+        if (message.method === 'WebcastChatMessage') {
+          this.unPackWebcastChatMessage(message.payload);
+        } else if (message.method === 'WebcastRoomUserSeqMessage') {
+          this.unPackWebcastRoomUserSeqMessage(message.payload);
+        }
+      }
     } catch (error) {
       console.error('抖音弹幕消息解析失败:', error);
     }
@@ -181,16 +178,13 @@ export class DouyinDanmaku implements LiveDanmaku {
 
   private unPackWebcastChatMessage(payload: Uint8Array): void {
     try {
-      // TODO: 实现 ChatMessage protobuf 解码
-      // const chatMessage = ChatMessage.decode(payload);
-      // if (this.messageCallback) {
-      //   this.messageCallback({
-      //     type: 'chat',
-      //     content: chatMessage.content,
-      //     userName: chatMessage.user.nickName,
-      //     color: 'white',
-      //   });
-      // }
+      const message = decodeChatMessage(payload);
+      this.messageCallback?.({
+        type: 'chat',
+        content: message.content,
+        userName: message.userName,
+        color: '#ffffff',
+      });
     } catch (error) {
       console.error('解析抖音聊天消息失败:', error);
     }
@@ -198,31 +192,20 @@ export class DouyinDanmaku implements LiveDanmaku {
 
   private unPackWebcastRoomUserSeqMessage(payload: Uint8Array): void {
     try {
-      // TODO: 实现 RoomUserSeqMessage protobuf 解码
-      // const roomUserSeqMessage = RoomUserSeqMessage.decode(payload);
-      // if (this.messageCallback) {
-      //   this.messageCallback({
-      //     type: 'online',
-      //     content: '',
-      //     userName: '',
-      //     data: roomUserSeqMessage.totalUser.toInt(),
-      //   });
-      // }
+      this.messageCallback?.({
+        type: 'online',
+        content: '',
+        userName: '',
+        data: decodeRoomUserSeqMessage(payload),
+      });
     } catch (error) {
       console.error('解析抖音在线人数消息失败:', error);
     }
   }
 
-  private sendAck(logId: number, internalExt: string): void {
+  private sendAck(logId: bigint, internalExt: string): void {
     if (!this.ws) return;
-
-    // TODO: 实现 protobuf PushFrame 编码发送 ACK
-    // const pushFrame = PushFrame.create({
-    //   payloadType: 'ack',
-    //   logId,
-    //   internalExt,
-    // });
-    // this.ws.send(pushFrame.toArrayBuffer());
+    this.ws.send(encodePushFrame('ack', logId, encodeUtf8(internalExt)));
   }
 
   private async getSignature(roomId: string, uniqueId: string): Promise<string> {
@@ -235,4 +218,3 @@ export class DouyinDanmaku implements LiveDanmaku {
     return "";
   }
 }
- 

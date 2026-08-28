@@ -1,5 +1,6 @@
 import { LiveDanmaku } from '../interface/liveDanmaku';
 import { LiveMessage } from '../model/liveMessage';
+import { TarsReader, TarsWriter } from '../common/tars';
 
 interface HuyaDanmakuArgs {
   ayyuid: number;
@@ -10,7 +11,7 @@ interface HuyaDanmakuArgs {
 export class HuyaDanmaku implements LiveDanmaku {
   private ws?: WebSocket;
   private messageCallback?: (msg: any) => void;
-  private heartbeatTimer?: NodeJS.Timeout;
+  private heartbeatTimer?: ReturnType<typeof setInterval>;
   private args?: HuyaDanmakuArgs;
   private heartbeatInterval = 60 * 1000; // 60秒心跳
   private serverUrl = 'wss://cdnws.api.huya.com';
@@ -26,6 +27,7 @@ export class HuyaDanmaku implements LiveDanmaku {
     return new Promise((resolve, reject) => {
       try {
         this.ws = new WebSocket(this.serverUrl);
+        (this.ws as any).binaryType = 'arraybuffer';
 
         this.ws.onopen = () => {
           this.joinRoom();
@@ -39,10 +41,6 @@ export class HuyaDanmaku implements LiveDanmaku {
         this.ws.onmessage = (event) => {
           if (event.data instanceof ArrayBuffer) {
             this.decodeMessage(new Uint8Array(event.data));
-          } else if (event.data instanceof Blob) {
-            event.data.arrayBuffer().then((buffer) => {
-              this.decodeMessage(new Uint8Array(buffer));
-            });
           }
         };
 
@@ -89,68 +87,21 @@ export class HuyaDanmaku implements LiveDanmaku {
     this.ws.send(joinData);
   }
 
-  private getJoinData(ayyuid: number, tid: number, sid: number): ArrayBuffer {
-    try {
-      // 简化的 TARS 协议实现
-      // 实际应该使用完整的 TARS 库，这里先实现基础版本
-      const buffer = new ArrayBuffer(100); // 预分配足够空间
-      const view = new DataView(buffer);
-      let offset = 0;
+  getJoinData(ayyuid: number, tid: number, sid: number): Uint8Array {
+    const body = new TarsWriter();
+    body.writeInt(ayyuid, 0);
+    body.writeBoolean(true, 1);
+    body.writeString('', 2);
+    body.writeString('', 3);
+    body.writeInt(tid, 4);
+    body.writeInt(sid, 5);
+    body.writeInt(0, 6);
+    body.writeInt(0, 7);
 
-      // TARS 协议结构（简化版）
-      // 写入 ayyuid (tag 0, int)
-      view.setUint8(offset++, 0); // tag
-      view.setInt32(offset, ayyuid, true);
-      offset += 4;
-
-      // 写入 true (tag 1, bool)
-      view.setUint8(offset++, 1);
-      view.setUint8(offset++, 1);
-
-      // 写入空字符串 (tag 2, string)
-      view.setUint8(offset++, 2);
-      view.setInt32(offset, 0, true);
-      offset += 4;
-
-      // 写入空字符串 (tag 3, string)
-      view.setUint8(offset++, 3);
-      view.setInt32(offset, 0, true);
-      offset += 4;
-
-      // 写入 tid (tag 4, int)
-      view.setUint8(offset++, 4);
-      view.setInt32(offset, tid, true);
-      offset += 4;
-
-      // 写入 sid (tag 5, int)
-      view.setUint8(offset++, 5);
-      view.setInt32(offset, sid, true);
-      offset += 4;
-
-      // 写入 0 (tag 6, int)
-      view.setUint8(offset++, 6);
-      view.setInt32(offset, 0, true);
-      offset += 4;
-
-      // 写入 0 (tag 7, int)
-      view.setUint8(offset++, 7);
-      view.setInt32(offset, 0, true);
-      offset += 4;
-
-      // 外层结构 (tag 0, struct)
-      const outerBuffer = new ArrayBuffer(offset + 10);
-      const outerView = new DataView(outerBuffer);
-      outerView.setUint8(0, 0); // tag
-      const innerBuffer = buffer.slice(0, offset);
-      outerView.setInt32(1, innerBuffer.byteLength, true);
-      const innerView = new Uint8Array(outerBuffer, 5);
-      innerView.set(new Uint8Array(innerBuffer));
-
-      return outerBuffer.slice(0, 5 + innerBuffer.byteLength);
-    } catch (error) {
-      console.error('生成虎牙进房数据失败:', error);
-      return new ArrayBuffer(0);
-    }
+    const command = new TarsWriter();
+    command.writeInt(1, 0);
+    command.writeBytes(body.toUint8Array(), 1);
+    return command.toUint8Array();
   }
 
   private startHeartbeat() {
@@ -169,22 +120,12 @@ export class HuyaDanmaku implements LiveDanmaku {
     }
   }
 
-  private decodeMessage(data: Uint8Array) {
+  decodeMessage(data: Uint8Array) {
     try {
-      // TARS 协议解析（简化版）
-      // 实际应该使用完整的 TARS 库
-      if (data.length < 5) return;
-
-      const view = new DataView(data.buffer, data.byteOffset);
-      const type = view.getUint8(0);
-
+      const stream = new TarsReader(data);
+      const type = stream.readInt(0);
       if (type === 7) {
-        // 读取嵌套结构
-        const innerLength = view.getInt32(1, true);
-        if (data.length < 5 + innerLength) return;
-
-        const innerData = data.slice(5, 5 + innerLength);
-        this.parsePushMessage(innerData);
+        this.parsePushMessage(stream.readBytes(1));
       }
     } catch (error) {
       console.error('解析虎牙消息失败:', error);
@@ -193,53 +134,21 @@ export class HuyaDanmaku implements LiveDanmaku {
 
   private parsePushMessage(data: Uint8Array) {
     try {
-      // 简化的 TARS 解析
-      // 实际应该使用完整的 TARS 库来解析
-      // 这里先实现基础的消息类型判断
-      
-      // 尝试读取 uri (tag 0)
-      let offset = 0;
-      if (offset >= data.length) return;
-      
-      const tag = data[offset++];
-      if (tag !== 0) return; // 期望 tag 0
-      
-      // 读取 int32
-      if (offset + 4 > data.length) return;
-      const view = new DataView(data.buffer, data.byteOffset + offset);
-      const uri = view.getInt32(0, true);
-      offset += 4;
+      const stream = new TarsReader(data);
+      stream.readInt(0); // pushType
+      const uri = stream.readInt(1);
+      const payload = stream.readBytes(2);
 
       if (uri === 1400) {
-        // 弹幕消息
-        // 读取 msg (tag 1)
-        if (offset >= data.length) return;
-        const msgTag = data[offset++];
-        if (msgTag !== 1) return;
-
-        // 读取 bytes 长度
-        if (offset + 4 > data.length) return;
-        const msgLength = view.getInt32(offset - 4, true);
-        offset += 4;
-
-        if (offset + msgLength > data.length) return;
-        const msgData = data.slice(offset, offset + msgLength);
-        
-        this.parseDanmakuMessage(msgData);
+        this.parseDanmakuMessage(payload);
       } else if (uri === 8006) {
-        // 在线人数
-        if (offset >= data.length) return;
-        const dataTag = data[offset++];
-        if (dataTag !== 1) return;
-
-        if (offset + 4 > data.length) return;
-        const online = view.getInt32(offset - 4, true);
+        const online = new TarsReader(payload).readInt(0);
 
         if (this.messageCallback) {
           this.messageCallback({
             type: 'online',
             data: online,
-          } as LiveMessage);
+          });
         }
       }
     } catch (error) {
@@ -249,19 +158,27 @@ export class HuyaDanmaku implements LiveDanmaku {
 
   private parseDanmakuMessage(data: Uint8Array) {
     try {
-      // 简化的弹幕消息解析
-      // 实际应该使用完整的 TARS 库
-      // 这里先尝试提取基本字段
-      
-      // 这是一个非常简化的实现，实际应该使用 TARS 库
-      // 暂时跳过详细解析，等待完整的 TARS 实现
-      console.debug('收到虎牙弹幕消息（需要完整 TARS 解析）');
-      
-      // TODO: 使用完整的 TARS 库解析消息
-      // 需要解析：
-      // - userInfo.nickName (用户名)
-      // - content (消息内容)
-      // - bulletFormat.fontColor (颜色)
+      const message = new TarsReader(data);
+      const sender = message.readStruct(0);
+      let userName = '';
+      if (sender) {
+        sender.readInt(0);
+        sender.readInt(1);
+        userName = sender.readString(2);
+        sender.readInt(3);
+      }
+      const content = message.readString(3);
+      const bullet = message.readStruct(6);
+      const fontColor = bullet?.readInt(0) || 0;
+      this.messageCallback?.({
+        type: 'chat',
+        userName,
+        content,
+        message: content,
+        color: fontColor > 0
+          ? `#${fontColor.toString(16).padStart(6, '0').slice(-6)}`
+          : '#ffffff',
+      } as LiveMessage);
     } catch (error) {
       console.error('解析弹幕消息失败:', error);
     }
