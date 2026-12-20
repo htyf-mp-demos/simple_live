@@ -1,8 +1,9 @@
+import { useThemeStyles, useAppTheme } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 // 分类详情页面
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   RefreshControl,
@@ -10,6 +11,7 @@ import {
   Dimensions,
   TouchableOpacity,
 } from 'react-native';
+import { Text } from '../../components/text';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
@@ -25,8 +27,12 @@ type CategoryDetailRouteParams = {
 };
 
 const CategoryDetailPage = () => {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
   const navigation = useNavigation();
-  const route = useRoute<RouteProp<{ params: CategoryDetailRouteParams }, 'params'>>();
+  const route =
+    useRoute<RouteProp<{ params: CategoryDetailRouteParams }, 'params'>>();
   const insets = useSafeAreaInsets();
   const { site, category } = route.params || {};
 
@@ -38,8 +44,13 @@ const CategoryDetailPage = () => {
   const [error, setError] = useState<string | null>(null);
 
   // 计算网格列数
-  const crossAxisCount = Math.max(2, Math.floor(Dimensions.get('window').width / 200));
-  const itemWidth = (Dimensions.get('window').width - 24 - (crossAxisCount - 1) * 12) / crossAxisCount;
+  const crossAxisCount = Math.max(
+    2,
+    Math.floor(Dimensions.get('window').width / 200),
+  );
+  const itemWidth =
+    (Dimensions.get('window').width - 24 - (crossAxisCount - 1) * 12) /
+    crossAxisCount;
 
   const loadData = useCallback(
     async (pageNum: number, isRefresh = false) => {
@@ -68,12 +79,10 @@ const CategoryDetailPage = () => {
           setRooms(result.items || []);
           setPage(1);
         } else {
-          setRooms((prev) => [...prev, ...(result.items || [])]);
+          setRooms(prev => [...prev, ...(result.items || [])]);
         }
 
-        setHasMore(
-          result.hasMore !== false && (result.items?.length || 0) > 0
-        );
+        setHasMore(result.hasMore !== false && (result.items?.length || 0) > 0);
       } catch (err: any) {
         const errorMessage = err?.message || '加载失败';
         setError(errorMessage);
@@ -87,7 +96,7 @@ const CategoryDetailPage = () => {
         setRefreshing(false);
       }
     },
-    [site, category]
+    [site, category],
   );
 
   useEffect(() => {
@@ -117,12 +126,16 @@ const CategoryDetailPage = () => {
         roomId: item.roomId,
       });
     },
-    [navigation, site]
+    [navigation, site],
   );
 
   const renderItem = ({ item }: { item: LiveRoomItem }) => (
     <View style={[styles.itemContainer, { width: itemWidth }]}>
-      <LiveRoomCard site={site!} item={item} onPress={() => handleCardPress(item)} />
+      <LiveRoomCard
+        site={site!}
+        item={item}
+        onPress={() => handleCardPress(item)}
+      />
     </View>
   );
 
@@ -130,7 +143,7 @@ const CategoryDetailPage = () => {
     if (!loading || refreshing) return null;
     return (
       <View style={styles.footer}>
-        <ActivityIndicator size="small" color="#3498db" />
+        <ActivityIndicator size="small" color={colors.primary} />
         <Text style={styles.footerText}>加载中...</Text>
       </View>
     );
@@ -142,7 +155,10 @@ const CategoryDetailPage = () => {
       return (
         <View style={styles.emptyContainer}>
           <Text style={styles.errorText}>{error}</Text>
-          <TouchableOpacity style={styles.retryButton} onPress={() => loadData(1, true)}>
+          <TouchableOpacity
+            style={styles.retryButton}
+            onPress={() => loadData(1, true)}
+          >
             <Text style={styles.retryButtonText}>重试</Text>
           </TouchableOpacity>
         </View>
@@ -174,13 +190,13 @@ const CategoryDetailPage = () => {
             style={styles.backButton}
             onPress={() => navigation.goBack()}
           >
-            <Icon name="arrow-left" size={24} color="#333" />
+            <Icon name="arrow-left" size={24} color={colors.text} />
           </TouchableOpacity>
           <Text style={styles.headerTitle}>{category.name}</Text>
           <View style={styles.placeholder} />
         </View>
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#3498db" />
+          <ActivityIndicator size="large" color={colors.primary} />
           <Text style={styles.loadingText}>加载中...</Text>
         </View>
       </View>
@@ -194,7 +210,7 @@ const CategoryDetailPage = () => {
       <FlatList
         data={rooms}
         renderItem={renderItem}
-        keyExtractor={(item) => item.roomId}
+        keyExtractor={item => item.roomId}
         numColumns={crossAxisCount}
         contentContainerStyle={styles.listContent}
         columnWrapperStyle={styles.row}
@@ -202,8 +218,8 @@ const CategoryDetailPage = () => {
           <RefreshControl
             refreshing={refreshing}
             onRefresh={onRefresh}
-            colors={['#3498db']}
-            tintColor="#3498db"
+            colors={[colors.primary]}
+            tintColor={colors.primary}
           />
         }
         onEndReached={onEndReached}
@@ -216,95 +232,95 @@ const CategoryDetailPage = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    flex: 1,
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    textAlign: 'center',
-    marginHorizontal: 8,
-  },
-  placeholder: {
-    width: 40,
-  },
-  listContent: {
-    padding: 12,
-  },
-  row: {
-    justifyContent: 'space-between',
-  },
-  itemContainer: {
-    marginBottom: 12,
-  },
-  footer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingVertical: 16,
-    gap: 8,
-  },
-  footerText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-  },
-  loadingText: {
-    marginTop: 12,
-    fontSize: 14,
-    color: '#666',
-  },
-  emptyContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    padding: 20,
-    minHeight: 300,
-  },
-  errorText: {
-    fontSize: 14,
-    color: '#f44336',
-    textAlign: 'center',
-    marginBottom: 16,
-  },
-  emptyText: {
-    fontSize: 14,
-    color: '#999',
-  },
-  retryButton: {
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    backgroundColor: '#3498db',
-    borderRadius: 8,
-  },
-  retryButtonText: {
-    color: '#fff',
-    fontSize: 14,
-    fontWeight: '500',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    backButton: {
+      padding: 8,
+    },
+    headerTitle: {
+      flex: 1,
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: colors.text,
+      textAlign: 'center',
+      marginHorizontal: 8,
+    },
+    placeholder: {
+      width: 40,
+    },
+    listContent: {
+      padding: 12,
+    },
+    row: {
+      justifyContent: 'space-between',
+    },
+    itemContainer: {
+      marginBottom: 12,
+    },
+    footer: {
+      flexDirection: 'row',
+      justifyContent: 'center',
+      alignItems: 'center',
+      paddingVertical: 16,
+      gap: 8,
+    },
+    footerText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    centerContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+    },
+    loadingText: {
+      marginTop: 12,
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    emptyContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+      padding: 20,
+      minHeight: 300,
+    },
+    errorText: {
+      fontSize: 14,
+      color: '#f44336',
+      textAlign: 'center',
+      marginBottom: 16,
+    },
+    emptyText: {
+      fontSize: 14,
+      color: colors.disabled,
+    },
+    retryButton: {
+      paddingHorizontal: 24,
+      paddingVertical: 12,
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+    },
+    retryButtonText: {
+      color: colors.onPrimary,
+      fontSize: 14,
+      fontWeight: '500',
+    },
+  });
 
 export default CategoryDetailPage;
-

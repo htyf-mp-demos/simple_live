@@ -1,5 +1,6 @@
 import { LiveDanmaku } from '../interface/liveDanmaku';
 import { LiveMessage } from '../model/liveMessage';
+import { WebScoketUtils } from '../common/webSocketUtils';
 
 // React Native 兼容的 UTF-8 编码/解码工具
 const utf8Encode = (str: string): Uint8Array => {
@@ -66,70 +67,43 @@ const utf8Decode = (bytes: Uint8Array): string => {
 };
 
 export class DouyuDanmaku implements LiveDanmaku {
-  private ws?: WebSocket;
+  private ws?: WebScoketUtils;
   private messageCallback?: (msg: any) => void;
-  private heartbeatTimer?: ReturnType<typeof setInterval>;
   private roomId?: string;
-  private heartbeatInterval = 45 * 1000; // 45秒心跳
   private serverUrl = 'wss://danmuproxy.douyu.com:8506';
 
   async connect(args: any): Promise<void> {
-    this.roomId = args?.toString() || args?.roomId?.toString() || args;
-
-    return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(this.serverUrl);
-        (this.ws as any).binaryType = 'arraybuffer';
-
-        this.ws.onopen = () => {
-          this.joinRoom();
-          this.startHeartbeat();
-          if (this.messageCallback) {
-            this.messageCallback({ type: 'ready' });
-          }
-          resolve();
-        };
-
-        this.ws.onmessage = async event => {
-          if (event.data instanceof ArrayBuffer) {
-            this.decodeMessage(new Uint8Array(event.data));
-          } else if (ArrayBuffer.isView(event.data)) {
-            const view = event.data as ArrayBufferView;
-            this.decodeMessage(
-              new Uint8Array(view.buffer, view.byteOffset, view.byteLength),
-            );
-          } else if (typeof event.data?.arrayBuffer === 'function') {
-            const buffer = await event.data.arrayBuffer();
-            this.decodeMessage(new Uint8Array(buffer));
-          }
-        };
-
-        this.ws.onerror = error => {
-          console.error('WebSocket 错误:', error);
-          reject(error);
-        };
-
-        this.ws.onclose = event => {
-          this.stopHeartbeat();
-          if (this.messageCallback) {
-            this.messageCallback({
-              type: 'close',
-              message: `连接关闭: ${event.code} ${event.reason || ''}`,
-            });
-          }
-        };
-      } catch (error) {
-        reject(error);
-      }
+    this.ws?.close();
+    const id = typeof args === 'object' ? args?.roomId : args;
+    this.roomId = id?.toString();
+    if (!this.roomId) throw new Error('斗鱼弹幕房间号无效');
+    this.ws = new WebScoketUtils({
+      url: this.serverUrl,
+      heartBeatTime: 45000,
+      onHeartBeat: () => this.ws?.send(this.serializeDouyu('type@=mrkl/')),
+      onOpen: () => {
+        this.joinRoom();
+        this.messageCallback?.({ type: 'ready' });
+      },
+      onMessage: bytes => this.decodeMessage(new Uint8Array(bytes)),
+      onReconnect: () =>
+        this.messageCallback?.({
+          type: 'close',
+          message: '与服务器断开连接，正在尝试重连',
+        }),
+      onClose: message =>
+        this.messageCallback?.({
+          type: 'close',
+          message: message || '服务器连接失败',
+        }),
     });
+    await this.ws.connect();
   }
 
   async disconnect(): Promise<void> {
-    this.stopHeartbeat();
-    if (this.ws) {
-      this.ws.close();
-      this.ws = undefined;
-    }
+    this.ws?.close();
+    this.ws = undefined;
+    this.messageCallback = undefined;
   }
 
   onMessage(callback: (msg: any) => void): void {
@@ -138,35 +112,10 @@ export class DouyuDanmaku implements LiveDanmaku {
 
   private joinRoom() {
     if (!this.roomId || !this.ws) return;
-
-    // 发送登录请求
-    const loginData = this.serializeDouyu(
-      `type@=loginreq/roomid@=${this.roomId}/`,
+    this.ws.send(this.serializeDouyu(`type@=loginreq/roomid@=${this.roomId}/`));
+    this.ws.send(
+      this.serializeDouyu(`type@=joingroup/rid@=${this.roomId}/gid@=-9999/`),
     );
-    this.ws.send(loginData);
-
-    // 发送加入房间请求
-    const joinData = this.serializeDouyu(
-      `type@=joingroup/rid@=${this.roomId}/gid@=-9999/`,
-    );
-    this.ws.send(joinData);
-  }
-
-  private startHeartbeat() {
-    this.stopHeartbeat();
-    this.heartbeatTimer = setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-        const heartbeatData = this.serializeDouyu('type@=mrkl/');
-        this.ws.send(heartbeatData);
-      }
-    }, this.heartbeatInterval);
-  }
-
-  private stopHeartbeat() {
-    if (this.heartbeatTimer) {
-      clearInterval(this.heartbeatTimer);
-      this.heartbeatTimer = undefined;
-    }
   }
 
   private serializeDouyu(body: string): ArrayBuffer {

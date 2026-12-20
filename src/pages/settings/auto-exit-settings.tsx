@@ -1,356 +1,170 @@
-// 定时关闭设置页面
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  ActivityIndicator,
   ScrollView,
+  StyleSheet,
   TouchableOpacity,
-  Switch,
-  Modal,
-  TextInput,
-  Alert,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { Text } from '../../components/text';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
 import PageHeader from '../../components/PageHeader';
+import DurationPicker, {
+  formatExitDuration,
+} from '../../components/duration-picker';
+import { ThemeSwitch } from '../../components/theme-controls';
+import { useInTreeDialog } from '../../components/use-in-tree-dialog';
+import { useAppTheme, useThemeStyles } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
+import { appDataStore } from '../../services/storageNative';
 import { LocalStorageService } from '../../services/LocalStorageService';
+import { validExitMinutes } from '../../services/AutoExitTimer';
 
-const AutoExitSettingsPage = () => {
-  const navigation = useNavigation();
+export default function AutoExitSettingsPage() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
   const insets = useSafeAreaInsets();
-  const storage = LocalStorageService.getInstance();
-
-  const [autoExitEnable, setAutoExitEnable] = useState(false);
-  const [autoExitDuration, setAutoExitDuration] = useState(60); // 分钟
-  const [showTimePicker, setShowTimePicker] = useState(false);
-  const [hours, setHours] = useState(1);
-  const [minutes, setMinutes] = useState(0);
-
+  const [enabled, setEnabled] = useState(false),
+    [minutes, setMinutes] = useState(60);
+  const [ready, setReady] = useState(false),
+    [busy, setBusy] = useState(false),
+    [editing, setEditing] = useState(false);
+  const { dialog, showMessage } = useInTreeDialog();
   useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
-    setAutoExitEnable(
-      await storage.getValue(LocalStorageService.kAutoExitEnable, false)
-    );
-    const duration = await storage.getValue(
-      LocalStorageService.kAutoExitDuration,
-      60
-    );
-    setAutoExitDuration(duration);
-    setHours(Math.floor(duration / 60));
-    setMinutes(duration % 60);
-  };
-
-  const handleSaveTime = async () => {
-    if (hours === 0 && minutes === 0) {
-      Alert.alert('提示', '时间不能为 0');
-      return;
+    let mounted = true,
+      revision = 0;
+    const refresh = () => {
+      const current = ++revision;
+      void appDataStore
+        .readValues()
+        .then(values => {
+          if (!mounted || current !== revision) return;
+          setEnabled(values[LocalStorageService.kAutoExitEnable] === true);
+          setMinutes(
+            validExitMinutes(values[LocalStorageService.kAutoExitDuration]),
+          );
+          setReady(true);
+        })
+        .catch(() => {
+          if (mounted)
+            void showMessage('读取失败', '定时关闭设置读取失败，请返回重试');
+        });
+    };
+    const unsubscribe = appDataStore.subscribe(refresh);
+    refresh();
+    return () => {
+      mounted = false;
+      unsubscribe();
+    };
+  }, [showMessage]);
+  const toggle = async (value: boolean) => {
+    if (busy) return;
+    setBusy(true);
+    try {
+      await LocalStorageService.getInstance().setValue(
+        LocalStorageService.kAutoExitEnable,
+        value,
+      );
+    } catch {
+      void showMessage('保存失败', '定时关闭设置未保存，请重试');
+    } finally {
+      setBusy(false);
     }
-    const totalMinutes = hours * 60 + minutes;
-    setAutoExitDuration(totalMinutes);
-    await storage.setValue(LocalStorageService.kAutoExitDuration, totalMinutes);
-    setShowTimePicker(false);
   };
-
-  const formatDuration = (minutes: number): string => {
-    const h = Math.floor(minutes / 60);
-    const m = minutes % 60;
-    if (h > 0 && m > 0) {
-      return `${h}小时${m}分钟`;
-    } else if (h > 0) {
-      return `${h}小时`;
-    } else {
-      return `${m}分钟`;
-    }
-  };
-
   return (
     <View style={styles.container}>
       <PageHeader title="定时关闭设置" />
-
-      <ScrollView style={styles.content}>
-        <View style={styles.section}>
+      <ScrollView
+        contentContainerStyle={[
+          styles.content,
+          { paddingBottom: insets.bottom + 12 },
+        ]}
+      >
+        {!ready ? (
+          <ActivityIndicator color={colors.primary} />
+        ) : (
           <View style={styles.card}>
-            <View style={styles.settingItem}>
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>启用定时关闭</Text>
-                <Text style={styles.settingDesc}>
-                  从进入直播间开始倒计时，时间到后自动关闭应用
-                </Text>
-              </View>
-              <Switch
-                value={autoExitEnable}
-                onValueChange={async (value) => {
-                  setAutoExitEnable(value);
-                  await storage.setValue(
-                    LocalStorageService.kAutoExitEnable,
-                    value
-                  );
+            <View style={styles.row}>
+              <Text style={styles.label}>启用定时关闭</Text>
+              <ThemeSwitch
+                accessibilityLabel="启用全局定时关闭"
+                value={enabled}
+                disabled={busy}
+                onValueChange={value => {
+                  void toggle(value);
                 }}
               />
             </View>
-
-            {autoExitEnable && (
+            {enabled && (
               <>
                 <View style={styles.divider} />
                 <TouchableOpacity
-                  style={styles.settingItem}
-                  onPress={() => setShowTimePicker(true)}
+                  style={styles.row}
+                  accessibilityRole="button"
+                  onPress={() => setEditing(true)}
                 >
-                  <View style={styles.settingInfo}>
-                    <Text style={styles.settingLabel}>自动关闭时间</Text>
-                    <Text style={styles.settingDesc}>
-                      从进入直播间开始倒计时
-                    </Text>
+                  <View style={styles.labels}>
+                    <Text style={styles.label}>自动关闭时间</Text>
+                    <Text style={styles.subtitle}>从进入直播间开始倒计时</Text>
                   </View>
-                  <View style={styles.timeValue}>
-                    <Text style={styles.timeValueText}>
-                      {formatDuration(autoExitDuration)}
-                    </Text>
-                    <Icon name="chevron-right" size={20} color="#999" />
-                  </View>
+                  <Text style={styles.value}>
+                    {formatExitDuration(minutes)}
+                  </Text>
+                  <Icon
+                    name="chevron-right"
+                    size={24}
+                    color={colors.textSecondary}
+                  />
                 </TouchableOpacity>
               </>
             )}
           </View>
-        </View>
+        )}
       </ScrollView>
-
-      {/* 时间选择器 Modal */}
-      <Modal
-        visible={showTimePicker}
-        transparent={true}
-        animationType="slide"
-        onRequestClose={() => setShowTimePicker(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <View style={styles.modalHeader}>
-              <Text style={styles.modalTitle}>设置关闭时间</Text>
-              <TouchableOpacity onPress={() => setShowTimePicker(false)}>
-                <Icon name="x" size={24} color="#333" />
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.timeInputContainer}>
-              <View style={styles.timeInputGroup}>
-                <Text style={styles.timeInputLabel}>小时</Text>
-                <TextInput
-                  style={styles.timeInput}
-                  value={hours.toString()}
-                  onChangeText={(text) => {
-                    const num = parseInt(text) || 0;
-                    if (num >= 0 && num <= 23) {
-                      setHours(num);
-                    }
-                  }}
-                  keyboardType="numeric"
-                  selectTextOnFocus
-                />
-              </View>
-              <Text style={styles.timeSeparator}>:</Text>
-              <View style={styles.timeInputGroup}>
-                <Text style={styles.timeInputLabel}>分钟</Text>
-                <TextInput
-                  style={styles.timeInput}
-                  value={minutes.toString()}
-                  onChangeText={(text) => {
-                    const num = parseInt(text) || 0;
-                    if (num >= 0 && num <= 59) {
-                      setMinutes(num);
-                    }
-                  }}
-                  keyboardType="numeric"
-                  selectTextOnFocus
-                />
-              </View>
-            </View>
-
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.modalButton}
-                onPress={() => setShowTimePicker(false)}
-              >
-                <Text style={styles.modalButtonText}>取消</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonPrimary]}
-                onPress={handleSaveTime}
-              >
-                <Text
-                  style={[
-                    styles.modalButtonText,
-                    styles.modalButtonTextPrimary,
-                  ]}
-                >
-                  确定
-                </Text>
-              </TouchableOpacity>
-            </View>
-          </View>
-        </View>
-      </Modal>
+      <DurationPicker
+        visible={editing}
+        minutes={minutes}
+        onCancel={() => setEditing(false)}
+        onSave={async value => {
+          await LocalStorageService.getInstance().setValue(
+            LocalStorageService.kAutoExitDuration,
+            value,
+          );
+          setEditing(false);
+        }}
+      />
+      {dialog}
     </View>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  settingInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  settingLabel: {
-    fontSize: 16,
-    color: '#333',
-    marginBottom: 4,
-  },
-  settingDesc: {
-    fontSize: 12,
-    color: '#999',
-  },
-  timeValue: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  timeValueText: {
-    fontSize: 16,
-    color: '#333',
-    marginRight: 4,
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#f0f0f0',
-    marginHorizontal: 16,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'flex-end',
-  },
-  modalContent: {
-    backgroundColor: '#fff',
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-    paddingTop: 20,
-  },
-  modalHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-    paddingBottom: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  timeInputContainer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingVertical: 40,
-    paddingHorizontal: 20,
-  },
-  timeInputGroup: {
-    alignItems: 'center',
-  },
-  timeInputLabel: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 8,
-  },
-  timeInput: {
-    width: 80,
-    height: 60,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    textAlign: 'center',
-    fontSize: 24,
-    fontWeight: 'bold',
-  },
-  timeSeparator: {
-    fontSize: 24,
-    fontWeight: 'bold',
-    marginHorizontal: 20,
-    color: '#333',
-  },
-  modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    paddingHorizontal: 20,
-    paddingVertical: 16,
-    borderTopWidth: 1,
-    borderTopColor: '#f0f0f0',
-    gap: 12,
-  },
-  modalButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  modalButtonPrimary: {
-    backgroundColor: '#3498db',
-  },
-  modalButtonText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  modalButtonTextPrimary: {
-    color: '#fff',
-    fontWeight: '500',
-  },
-});
-
-export default AutoExitSettingsPage;
-
+}
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.background },
+    content: { padding: 12 },
+    card: {
+      backgroundColor: colors.settingsCard,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: 'rgba(158,158,158,0.098)',
+      overflow: 'hidden',
+    },
+    row: {
+      minHeight: 56,
+      paddingLeft: 16,
+      paddingRight: 8,
+      paddingVertical: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 8,
+    },
+    label: { flexGrow: 1, flexShrink: 1, color: colors.text, fontSize: 16 },
+    labels: { flex: 1 },
+    subtitle: { marginTop: 4, fontSize: 12, color: colors.muted },
+    value: { fontSize: 14, color: colors.textSecondary },
+    divider: {
+      height: 1,
+      marginHorizontal: 12,
+      backgroundColor: colors.divider,
+    },
+  });

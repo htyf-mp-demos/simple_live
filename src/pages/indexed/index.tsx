@@ -1,11 +1,23 @@
-// 主入口页面 - 底部导航
-import React, { useState, useEffect } from 'react';
-import { View, StyleSheet, Platform } from 'react-native';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import { useNavigation } from '@react-navigation/native';
+import { useThemeStyles, useAppTheme } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
+import React, { useEffect, useState } from 'react';
+import {
+  StyleSheet,
+  TouchableOpacity,
+  useWindowDimensions,
+  View,
+} from 'react-native';
+import {
+  BottomTabBarProps,
+  createBottomTabNavigator,
+} from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
 import { allHomePages } from '../../app/constants';
+import {
+  getNavigationLayout,
+  normalizePageOrder,
+} from '../../app/navigationLayout';
 import { LocalStorageService } from '../../services/LocalStorageService';
 import HomePage from '../home';
 import FollowUserPage from '../follow-user';
@@ -13,119 +25,145 @@ import CategoryPage from '../category';
 import MinePage from '../mine';
 
 const Tab = createBottomTabNavigator();
+const pages = [HomePage, FollowUserPage, CategoryPage, MinePage];
 
-const IndexedPage = () => {
-  // 使用默认值初始化，避免空数组导致没有屏幕
-  const defaultSort = Object.keys(allHomePages);
-  const [homeSort, setHomeSort] = useState<string[]>(defaultSort);
-  const navigation = useNavigation();
+/** React Navigation 保持路由和返回语义；仅替换栏的呈现以对应原版无标签导航。 */
+function NavigationBar({ state, descriptors, navigation }: BottomTabBarProps) {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
+  const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
-
-  useEffect(() => {
-    loadHomeSort();
-  }, []);
-
-  const loadHomeSort = async () => {
-    const storage = LocalStorageService.getInstance();
-    const defaultSortStr = Object.keys(allHomePages).join(',');
-    const sortStr = await storage.getValue(
-      LocalStorageService.kHomeSort,
-      defaultSortStr
-    );
-    const sort = typeof sortStr === 'string' ? sortStr.split(',') : defaultSortStr.split(',');
-    // 确保所有必需的页面都在列表中
-    const allKeys = Object.keys(allHomePages);
-    const validSort = sort.filter(key => allKeys.includes(key));
-    // 添加缺失的页面
-    allKeys.forEach(key => {
-      if (!validSort.includes(key)) {
-        validSort.push(key);
-      }
-    });
-    setHomeSort(validSort);
-  };
-
-  const getTabItems = () => {
-    return homeSort
-      .map((key) => allHomePages[key])
-      .filter(Boolean)
-      .map((item) => ({
-        key: item.title,
-        title: item.title,
-        icon: item.iconName,
-        index: item.index,
-      }));
-  };
-
-  const tabItems = getTabItems();
-
-  // 如果没有 tab items，显示加载状态
-  if (tabItems.length === 0) {
-    return (
-      <View style={styles.loadingContainer}>
-        {/* 可以添加加载指示器 */}
-      </View>
-    );
-  }
-
+  const { landscape, barHeight, railWidth } = getNavigationLayout(
+    width,
+    height,
+  );
   return (
-    <Tab.Navigator
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: '#3498db',
-        tabBarInactiveTintColor: '#666',
-        tabBarStyle: {
-          height: (Platform.OS === 'ios' ? 60 : 50) + insets.bottom,
-          paddingBottom: insets.bottom,
-          paddingTop: 8,
-        },
-      }}
+    <View
+      style={[
+        styles.bar,
+        landscape
+          ? {
+              width: railWidth + insets.left,
+              paddingLeft: insets.left,
+              paddingTop: insets.top + 8,
+              paddingBottom: insets.bottom,
+              borderRightWidth: StyleSheet.hairlineWidth,
+            }
+          : {
+              height: barHeight + insets.bottom,
+              paddingBottom: insets.bottom,
+              flexDirection: 'row',
+            },
+      ]}
     >
-      {tabItems.map((item) => {
-        let component;
-        switch (item.index) {
-          case 0:
-            component = HomePage;
-            break;
-          case 1:
-            component = FollowUserPage;
-            break;
-          case 2:
-            component = CategoryPage;
-            break;
-          case 3:
-            component = MinePage;
-            break;
-          default:
-            component = HomePage;
-        }
-
+      {state.routes.map((route, index) => {
+        const selected = state.index === index;
+        const option = descriptors[route.key].options;
+        const page = allHomePages[route.name];
         return (
-          <Tab.Screen
-            key={item.key}
-            name={item.key}
-            component={component}
-            options={{
-              tabBarIcon: ({ color, size }) => (
-                <Icon name={item.icon} size={size} color={color} />
-              ),
-              tabBarLabel: item.title,
+          <TouchableOpacity
+            key={route.key}
+            accessibilityRole="tab"
+            accessibilityLabel={page.title}
+            accessibilityState={{ selected }}
+            testID={option.tabBarButtonTestID}
+            style={[
+              styles.item,
+              landscape ? styles.railItem : styles.bottomItem,
+            ]}
+            onPress={() => {
+              const event = navigation.emit({
+                type: 'tabPress',
+                target: route.key,
+                canPreventDefault: true,
+              });
+              if (!selected && !event.defaultPrevented)
+                navigation.navigate(route.name, route.params);
             }}
-          />
+            onLongPress={() =>
+              navigation.emit({ type: 'tabLongPress', target: route.key })
+            }
+          >
+            <View style={[styles.indicator, selected && styles.selected]}>
+              <Icon
+                name={page.iconName}
+                size={24}
+                color={
+                  selected ? colors.onSecondaryContainer : colors.textSecondary
+                }
+              />
+            </View>
+          </TouchableOpacity>
         );
       })}
+    </View>
+  );
+}
+
+/** 原版按保存顺序延迟创建主页；旋转只改变导航位置，不重建已访问页面。 */
+export default function IndexedPage() {
+  const styles = useThemeStyles(createStyles);
+
+  const [order, setOrder] = useState<string[] | null>(null);
+  const { width, height } = useWindowDimensions();
+  const { landscape } = getNavigationLayout(width, height);
+  useEffect(() => {
+    let mounted = true;
+    const keys = Object.keys(allHomePages);
+    LocalStorageService.getInstance()
+      .getValue(LocalStorageService.kHomeSort, keys.join(','))
+      .then(value => {
+        if (mounted) setOrder(normalizePageOrder(value, keys));
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  if (!order) return <View style={styles.loading} />;
+  return (
+    <Tab.Navigator
+      tabBar={props => <NavigationBar {...props} />}
+      screenOptions={{
+        headerShown: false,
+        lazy: true,
+        tabBarPosition: landscape ? 'left' : 'bottom',
+      }}
+    >
+      {order.map(key => (
+        <Tab.Screen
+          key={key}
+          name={key}
+          component={pages[allHomePages[key].index]}
+          options={{ title: allHomePages[key].title }}
+        />
+      ))}
     </Tab.Navigator>
   );
-};
+}
 
-const styles = StyleSheet.create({
-  loadingContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-});
-
-export default IndexedPage;
-
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    loading: { flex: 1, backgroundColor: colors.surface },
+    bar: {
+      backgroundColor: colors.surfaceContainer,
+      borderRightColor: 'rgba(128,128,128,0.2)',
+    },
+    item: {
+      alignItems: 'center',
+      justifyContent: 'center',
+      minWidth: 44,
+      minHeight: 44,
+    },
+    bottomItem: { flex: 1 },
+    railItem: { height: 72 },
+    indicator: {
+      width: 64,
+      height: 32,
+      borderRadius: 16,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    selected: { backgroundColor: colors.secondaryContainer },
+  });

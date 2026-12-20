@@ -23,22 +23,39 @@ test('keeps logical-point capsule coordinates unchanged', () => {
   });
 });
 
-test('normalizes 3x physical-pixel capsule coordinates to points', () => {
+test('rejects out-of-window coordinates instead of guessing physical pixels', () => {
   expect(
     normalizeCapsuleRect(
       { left: 858, top: 156, right: 1128, bottom: 252, width: 270, height: 96 },
       viewport,
       3,
     ),
-  ).toEqual({
-    left: 286,
-    top: 52,
-    right: 376,
-    bottom: 84,
-    width: 90,
-    height: 32,
-  });
+  ).toBeNull();
 });
+
+test.each([1, 3])(
+  'keeps wide logical capsules unchanged at %ix density',
+  density => {
+    const raw = {
+      left: 180,
+      top: 52,
+      right: 380,
+      bottom: 84,
+      width: 200,
+      height: 32,
+    };
+    expect(normalizeCapsuleRect(raw, viewport, density)).toEqual(raw);
+  },
+);
+
+test.each([NaN, Infinity, -1])(
+  'invalid capsule geometry creates no exclusion (%s)',
+  width => {
+    expect(
+      normalizeCapsuleRect({ left: 280, top: 52, width, height: 32 }, viewport),
+    ).toBeNull();
+  },
+);
 
 test('falls back to full width when capsule data is unavailable', () => {
   expect(normalizeCapsuleRect(null, viewport, 3)).toBeNull();

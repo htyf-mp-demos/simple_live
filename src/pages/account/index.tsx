@@ -1,364 +1,288 @@
-// 账号管理页面
-import React, { useState, useEffect } from 'react';
+import { ThemeTextInput as TextInput } from '../../components/theme-controls';
+import { useThemeStyles, useAppTheme } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
+import React, {
+  useCallback,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
   Image,
-  Alert,
-  Modal,
-  TextInput,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { Text } from '../../components/text';
+import { useFocusEffect, useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Feather';
 import PageHeader from '../../components/PageHeader';
+import InTreeDialog from '../../components/in-tree-dialog';
+import { useInTreeDialog } from '../../components/use-in-tree-dialog';
 import { Sites } from '../../app/sites';
 import { LocalStorageService } from '../../services/LocalStorageService';
-import { Utils } from '../../utils';
+import { bilibiliAccount } from '../../services/accountNative';
+import { normalizeDouyinCookie } from '../../services/bilibiliLogin';
+import { DouyinSite } from '../home/core/api/douyinSite';
 
-const AccountPage = () => {
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
+export default function AccountPage() {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
+  const navigation = useNavigation<any>();
   const storage = LocalStorageService.getInstance();
+  const account = useSyncExternalStore(
+    bilibiliAccount.subscribe,
+    bilibiliAccount.getSnapshot,
+  );
+  const { dialog, choose, confirm, showMessage } = useInTreeDialog();
+  const [editing, setEditing] = useState<'bilibili' | 'douyin' | null>(null);
+  const [input, setInput] = useState('');
+  const [douyinCookie, setDouyinCookie] = useState('');
+  const [busy, setBusy] = useState(false);
+  const pending = useRef(false);
 
-  const [bilibiliCookie, setBilibiliCookie] = useState<string>('');
-  const [bilibiliName, setBilibiliName] = useState<string>('未登录');
-  const [showCookieModal, setShowCookieModal] = useState(false);
-  const [cookieInput, setCookieInput] = useState('');
+  useFocusEffect(
+    useCallback(() => {
+      let active = true;
+      void storage
+        .getValue(LocalStorageService.kDouyinCookie, '')
+        .then(value => {
+          if (active) setDouyinCookie(value);
+        });
+      void bilibiliAccount.refresh();
+      return () => {
+        active = false;
+      };
+    }, [storage]),
+  );
 
-  useEffect(() => {
-    loadAccountInfo();
-  }, []);
-
-  const loadAccountInfo = async () => {
-    const cookie = await storage.getValue(
-      LocalStorageService.kBilibiliCookie,
-      ''
-    );
-    setBilibiliCookie(cookie);
-    // TODO: 如果有 cookie，可以尝试获取用户信息
-    if (cookie) {
-      setBilibiliName('已登录');
+  const run = async (operation: () => Promise<void>) => {
+    if (pending.current) return;
+    pending.current = true;
+    setBusy(true);
+    try {
+      await operation();
+    } catch {
+      await showMessage('操作失败', '本地数据保存失败，请重试');
+    } finally {
+      pending.current = false;
+      setBusy(false);
     }
   };
-
-  const handleBilibiliLogin = async () => {
-    if (bilibiliCookie) {
-      // 已登录，显示退出选项
-      const result = await Utils.showAlertDialog(
-        '确定要退出哔哩哔哩账号吗？',
-        { title: '退出登录' }
-      );
-      if (result) {
-        await storage.setValue(LocalStorageService.kBilibiliCookie, '');
-        setBilibiliCookie('');
-        setBilibiliName('未登录');
-        Alert.alert('提示', '已退出登录');
-      }
-    } else {
-      // 未登录，显示登录选项
-      Alert.alert(
-        '登录哔哩哔哩',
-        '请选择登录方式',
-        [
-          {
-            text: 'Cookie登录',
-            onPress: handleCookieLogin,
-          },
-          {
-            text: '取消',
-            style: 'cancel',
-          },
-        ],
-        { cancelable: true }
-      );
-    }
-  };
-
-  const handleCookieLogin = () => {
-    setCookieInput('');
-    setShowCookieModal(true);
-  };
-
-  const handleConfirmCookie = async () => {
-    if (!cookieInput.trim()) {
-      Alert.alert('提示', '请输入 Cookie');
+  const bilibiliTap = async () => {
+    if (account.hasCookie) {
+      if (await confirm('退出登录', '确定要退出哔哩哔哩账号吗？'))
+        await run(() => bilibiliAccount.logout());
       return;
     }
-
-    await storage.setValue(
-      LocalStorageService.kBilibiliCookie,
-      cookieInput.trim()
+    const method = await choose(
+      '登录哔哩哔哩',
+      {
+        web: 'Web登录\n填写用户名密码登录',
+        qr: '扫码登录\n使用哔哩哔哩APP扫描二维码登录',
+        cookie: 'Cookie登录\n手动输入Cookie登录',
+      },
+      '',
     );
-    setBilibiliCookie(cookieInput.trim());
-    setBilibiliName('已登录');
-    setShowCookieModal(false);
-    Alert.alert('提示', '登录成功');
-    // TODO: 可以尝试获取用户信息
+    if (method === 'web') navigation.navigate('BilibiliWebLogin');
+    else if (method === 'qr') navigation.navigate('BilibiliQRLogin');
+    else if (method === 'cookie') {
+      setInput('');
+      setEditing('bilibili');
+    }
   };
-
-  const bilibiliSite = Sites.allSites['bilibili'];
+  const saveDouyin = async (value: string) => {
+    const cookie = normalizeDouyinCookie(value);
+    await storage.setValue(LocalStorageService.kDouyinCookie, cookie);
+    Sites.allSites.douyin.liveSite.setUserCookie(cookie);
+    setDouyinCookie(cookie);
+  };
+  const douyinTap = async () => {
+    if (douyinCookie) {
+      if (await confirm('清除配置', '确定要清除自定义 ttwid 吗？'))
+        await run(() => saveDouyin(''));
+    } else {
+      setInput('');
+      setEditing('douyin');
+    }
+  };
+  const saveInput = () =>
+    run(async () => {
+      if (editing === 'bilibili') {
+        if (!input.trim()) return;
+        await bilibiliAccount.setCookie(input);
+      } else await saveDouyin(input);
+      setEditing(null);
+      setInput('');
+    });
+  const closeEditor = () => {
+    if (!pending.current) {
+      setEditing(null);
+      setInput('');
+    }
+  };
 
   return (
     <View style={styles.container}>
       <PageHeader title="账号管理" />
-
-      <ScrollView style={styles.content}>
-        <View style={styles.hintContainer}>
-          <Text style={styles.hintText}>
-            哔哩哔哩账号需要登录才能看高清晰度的直播，其他平台暂无此限制。
-          </Text>
-        </View>
-
-        <View style={styles.card}>
-          <TouchableOpacity
-            style={styles.accountItem}
-            onPress={handleBilibiliLogin}
-          >
-            {bilibiliSite?.logo && (
-              <Image source={bilibiliSite.logo} style={styles.accountLogo} />
-            )}
-            <View style={styles.accountInfo}>
-              <Text style={styles.accountName}>哔哩哔哩</Text>
-              <Text style={styles.accountStatus}>{bilibiliName}</Text>
-            </View>
-            <Icon
-              name={bilibiliCookie ? 'log-out' : 'chevron-right'}
-              size={20}
-              color="#999"
-            />
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.accountItem}>
-            {Sites.allSites['douyu']?.logo && (
-              <Image
-                source={Sites.allSites['douyu'].logo}
-                style={styles.accountLogo}
-              />
-            )}
-            <View style={styles.accountInfo}>
-              <Text style={styles.accountName}>斗鱼直播</Text>
-              <Text style={styles.accountStatus}>无需登录</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#ccc" />
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.accountItem}>
-            {Sites.allSites['huya']?.logo && (
-              <Image
-                source={Sites.allSites['huya'].logo}
-                style={styles.accountLogo}
-              />
-            )}
-            <View style={styles.accountInfo}>
-              <Text style={styles.accountName}>虎牙直播</Text>
-              <Text style={styles.accountStatus}>无需登录</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#ccc" />
-          </View>
-        </View>
-
-        <View style={styles.card}>
-          <View style={styles.accountItem}>
-            {Sites.allSites['douyin']?.logo && (
-              <Image
-                source={Sites.allSites['douyin'].logo}
-                style={styles.accountLogo}
-              />
-            )}
-            <View style={styles.accountInfo}>
-              <Text style={styles.accountName}>抖音直播</Text>
-              <Text style={styles.accountStatus}>无需登录</Text>
-            </View>
-            <Icon name="chevron-right" size={20} color="#ccc" />
-          </View>
-        </View>
-      </ScrollView>
-
-      {/* Cookie 输入 Modal */}
-      <Modal
-        visible={showCookieModal}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() => setShowCookieModal(false)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            <Text style={styles.modalTitle}>Cookie登录</Text>
-            <Text style={styles.modalSubtitle}>请输入 Cookie</Text>
-            <TextInput
-              style={styles.modalInput}
-              placeholder="请输入 Cookie"
-              value={cookieInput}
-              onChangeText={setCookieInput}
-              multiline
-              numberOfLines={4}
-              textAlignVertical="top"
-              autoFocus
-            />
-            <View style={styles.modalActions}>
-              <TouchableOpacity
-                style={styles.modalButton}
-                onPress={() => setShowCookieModal(false)}
-              >
-                <Text style={styles.modalButtonText}>取消</Text>
-              </TouchableOpacity>
-              <TouchableOpacity
-                style={[styles.modalButton, styles.modalButtonPrimary]}
-                onPress={handleConfirmCookie}
-              >
-                <Text
-                  style={[
-                    styles.modalButtonText,
-                    styles.modalButtonTextPrimary,
-                  ]}
-                >
-                  确定
+      <ScrollView>
+        <Text style={styles.hint}>
+          哔哩哔哩账号需要登录才能看高清晰度的直播。
+        </Text>
+        {['bilibili', 'douyu', 'huya', 'douyin'].map(id => {
+          const enabled = id === 'bilibili' || id === 'douyin';
+          const subtitle =
+            id === 'bilibili'
+              ? account.checking
+                ? '正在验证账号…'
+                : account.name
+              : id === 'douyin'
+                ? douyinCookie
+                  ? `已自定义（${douyinCookie.length} 字符）`
+                  : '使用默认 ttwid'
+                : '无需登录';
+          return (
+            <TouchableOpacity
+              key={id}
+              style={styles.row}
+              disabled={!enabled || busy}
+              accessibilityRole="button"
+              accessibilityState={{ disabled: !enabled || busy }}
+              onPress={id === 'bilibili' ? bilibiliTap : douyinTap}
+            >
+              <Image source={Sites.allSites[id].logo} style={styles.logo} />
+              <View style={styles.labels}>
+                <Text style={[styles.name, !enabled && styles.disabled]}>
+                  {Sites.allSites[id].name}
                 </Text>
-              </TouchableOpacity>
-            </View>
+                <Text style={styles.subtitle}>{subtitle}</Text>
+              </View>
+              <Icon
+                name={
+                  id === 'bilibili' && account.hasCookie
+                    ? 'log-out'
+                    : id === 'douyin' && douyinCookie
+                      ? 'trash-2'
+                      : 'chevron-right'
+                }
+                size={24}
+                color={enabled ? colors.textSecondary : colors.disabled}
+              />
+            </TouchableOpacity>
+          );
+        })}
+        {!!account.message && (
+          <View style={styles.retry}>
+            <Text style={styles.subtitle}>{account.message}</Text>
+            <TouchableOpacity
+              accessibilityRole="button"
+              onPress={() => {
+                void run(async () => {
+                  if (
+                    !account.hasCookie ||
+                    account.message.includes('清理失败')
+                  )
+                    await bilibiliAccount.logout();
+                  else await bilibiliAccount.refresh();
+                });
+              }}
+              disabled={account.checking}
+              style={styles.button}
+            >
+              <Text style={styles.link}>重试</Text>
+            </TouchableOpacity>
           </View>
-        </View>
-      </Modal>
+        )}
+      </ScrollView>
+      <InTreeDialog
+        key={editing || 'hidden'}
+        visible={!!editing}
+        title={editing === 'douyin' ? '配置抖音 ttwid' : '请输入Cookie'}
+        onRequestClose={closeEditor}
+        actions={[
+          { label: '取消', onPress: closeEditor },
+          { label: busy ? '正在验证…' : '确定', onPress: saveInput },
+        ]}
+      >
+        {editing === 'douyin' && (
+          <Text style={styles.subtitle}>
+            默认提供 ttwid，可观看所有画质（包括蓝光）。如有需要可自定义配置。
+          </Text>
+        )}
+        <TextInput
+          accessibilityLabel={
+            editing === 'douyin' ? '抖音 ttwid' : '哔哩哔哩 Cookie'
+          }
+          placeholder={
+            editing === 'douyin'
+              ? '请粘贴 ttwid 值（留空则使用默认值）'
+              : '请输入Cookie'
+          }
+          style={styles.input}
+          value={input}
+          onChangeText={setInput}
+          multiline
+          autoCorrect={false}
+          autoCapitalize="none"
+          editable={!busy}
+        />
+        {editing === 'douyin' && (
+          <TouchableOpacity
+            style={styles.button}
+            accessibilityRole="button"
+            onPress={() =>
+              run(async () => {
+                setInput(
+                  (await DouyinSite.getDouyinDefaultCookie()).replace(
+                    /^ttwid=/,
+                    '',
+                  ),
+                );
+              })
+            }
+          >
+            <Text style={styles.link}>恢复默认 ttwid</Text>
+          </TouchableOpacity>
+        )}
+      </InTreeDialog>
+      {dialog}
     </View>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  hintContainer: {
-    padding: 16,
-    backgroundColor: '#fff',
-    marginTop: 16,
-    marginHorizontal: 16,
-    borderRadius: 8,
-  },
-  hintText: {
-    fontSize: 14,
-    color: '#666',
-    textAlign: 'center',
-    lineHeight: 20,
-  },
-  card: {
-    backgroundColor: '#fff',
-    marginTop: 16,
-    marginHorizontal: 16,
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  accountItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  accountLogo: {
-    width: 36,
-    height: 36,
-    marginRight: 12,
-  },
-  accountInfo: {
-    flex: 1,
-  },
-  accountName: {
-    fontSize: 16,
-    color: '#333',
-    marginBottom: 4,
-  },
-  accountStatus: {
-    fontSize: 12,
-    color: '#999',
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: 'rgba(0, 0, 0, 0.5)',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  modalContent: {
-    backgroundColor: '#fff',
-    borderRadius: 12,
-    padding: 20,
-    width: '80%',
-    maxWidth: 400,
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-    marginBottom: 8,
-  },
-  modalSubtitle: {
-    fontSize: 14,
-    color: '#666',
-    marginBottom: 16,
-  },
-  modalInput: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 14,
-    minHeight: 100,
-    marginBottom: 16,
-    backgroundColor: '#f9f9f9',
-  },
-  modalActions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 12,
-  },
-  modalButton: {
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  modalButtonPrimary: {
-    backgroundColor: '#3498db',
-  },
-  modalButtonText: {
-    fontSize: 16,
-    color: '#666',
-  },
-  modalButtonTextPrimary: {
-    color: '#fff',
-    fontWeight: '500',
-  },
-});
-
-export default AccountPage;
-
+}
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: colors.surface },
+    hint: {
+      padding: 12,
+      textAlign: 'center',
+      color: colors.text,
+      fontSize: 14,
+    },
+    row: {
+      minHeight: 72,
+      paddingVertical: 8,
+      paddingHorizontal: 16,
+      flexDirection: 'row',
+      alignItems: 'center',
+    },
+    logo: { width: 36, height: 36, marginRight: 16 },
+    labels: { flex: 1 },
+    name: { fontSize: 16, color: colors.text },
+    disabled: { color: colors.disabled },
+    subtitle: { fontSize: 14, color: colors.textSecondary, lineHeight: 20 },
+    input: {
+      color: colors.text,
+      borderColor: colors.outline,
+      borderWidth: 1,
+      borderRadius: 4,
+      minHeight: 100,
+      padding: 12,
+      marginTop: 12,
+      textAlignVertical: 'top',
+    },
+    button: { minHeight: 44, padding: 12, justifyContent: 'center' },
+    link: { color: colors.primary, fontSize: 14 },
+    retry: { padding: 16 },
+  });

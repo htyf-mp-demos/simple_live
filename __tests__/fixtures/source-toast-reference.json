@@ -1,0 +1,2023 @@
+{
+  "sdk": "3.47.1",
+  "toastPackage": "4.9.8+10",
+  "scope": "Actual public toast/default theme; widget-test fonts are not native ink",
+  "cases": {
+    "singleLight": {
+      "defaults": {
+        "alignment": "Alignment.bottomCenter",
+        "animationType": "fade",
+        "animationMs": 200,
+        "displayMs": 2000,
+        "intervalMs": 100,
+        "consumeEvent": false,
+        "usePenetrate": true,
+        "displayType": "normal"
+      },
+      "events": [
+        {
+          "at": 0,
+          "message": "请先关闭日志记录"
+        }
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.25,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.5,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 199,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.995,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 499,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 500,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1000,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1999,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2000,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2050,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.75,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2100,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.5,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2199,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.0050000000000000044,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2216,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2299,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2350,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2400,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4050,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4100,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4350,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4600,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4700,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6600,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6900,
+          "layers": [],
+          "underlyingTaps": 1
+        }
+      ],
+      "clockElapsedMs": 6900,
+      "setupMs": 100
+    },
+    "singleDark": {
+      "defaults": {
+        "alignment": "Alignment.bottomCenter",
+        "animationType": "fade",
+        "animationMs": 200,
+        "displayMs": 2000,
+        "intervalMs": 100,
+        "consumeEvent": false,
+        "usePenetrate": true,
+        "displayType": "normal"
+      },
+      "events": [
+        {
+          "at": 0,
+          "message": "请先关闭日志记录"
+        }
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.25,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.5,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 199,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.995,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 499,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 500,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1000,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1999,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2000,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2050,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.75,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2100,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.5,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2199,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.0050000000000000044,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4284506208,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2216,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2299,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2350,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2400,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4050,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4100,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4350,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4600,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4700,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6600,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6900,
+          "layers": [],
+          "underlyingTaps": 1
+        }
+      ],
+      "clockElapsedMs": 6900,
+      "setupMs": 100
+    },
+    "queuedNormal": {
+      "defaults": {
+        "alignment": "Alignment.bottomCenter",
+        "animationType": "fade",
+        "animationMs": 200,
+        "displayMs": 2000,
+        "intervalMs": 100,
+        "consumeEvent": false,
+        "usePenetrate": true,
+        "displayType": "normal"
+      },
+      "events": [
+        {
+          "at": 0,
+          "message": "请先关闭日志记录"
+        },
+        {
+          "at": 500,
+          "message": "保存成功"
+        },
+        {
+          "at": 1000,
+          "message": "操作完成"
+        }
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.25,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.5,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 199,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.995,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 499,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 500,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1000,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1999,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2000,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 1.0,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2050,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.75,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2100,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.5,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2199,
+          "layers": [
+            {
+              "message": "请先关闭日志记录",
+              "opacity": 0.0050000000000000044,
+              "box": [
+                119.0,
+                784.0,
+                164.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2216,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2299,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2300,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 0.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2350,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 0.25,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2400,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 0.5,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4050,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4100,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4200,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4300,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4350,
+          "layers": [
+            {
+              "message": "保存成功",
+              "opacity": 0.75,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4600,
+          "layers": [
+            {
+              "message": "操作完成",
+              "opacity": 0.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4700,
+          "layers": [
+            {
+              "message": "操作完成",
+              "opacity": 0.5,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6300,
+          "layers": [
+            {
+              "message": "操作完成",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6500,
+          "layers": [
+            {
+              "message": "操作完成",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6600,
+          "layers": [
+            {
+              "message": "操作完成",
+              "opacity": 1.0,
+              "box": [
+                147.5,
+                784.0,
+                107.0,
+                40.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6900,
+          "layers": [],
+          "underlyingTaps": 1
+        }
+      ],
+      "clockElapsedMs": 6900,
+      "setupMs": 100
+    },
+    "longLight": {
+      "defaults": {
+        "alignment": "Alignment.bottomCenter",
+        "animationType": "fade",
+        "animationMs": 200,
+        "displayMs": 2000,
+        "intervalMs": 100,
+        "consumeEvent": false,
+        "usePenetrate": true,
+        "displayType": "normal"
+      },
+      "events": [
+        {
+          "at": 0,
+          "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789"
+        }
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.25,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.5,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 199,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.995,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 1.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 499,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 1.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 500,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 1.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1000,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 1.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 1999,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 1.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2000,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 1.0,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2050,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.75,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2100,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.5,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2199,
+          "layers": [
+            {
+              "message": "长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789长提示HTYF0123456789",
+              "opacity": 0.0050000000000000044,
+              "box": [
+                30.0,
+                644.0,
+                342.0,
+                180.0
+              ],
+              "color": 4278190080,
+              "radius": "BorderRadius.circular(20.0)",
+              "text": {
+                "size": 14.0,
+                "height": 1.43,
+                "spacing": 0.25,
+                "family": "CupertinoSystemText",
+                "weight": 400
+              }
+            }
+          ],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2216,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2299,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2350,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 2400,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4050,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4100,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4200,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4350,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4600,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 4700,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6300,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6500,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6600,
+          "layers": [],
+          "underlyingTaps": 1
+        },
+        {
+          "at": 6900,
+          "layers": [],
+          "underlyingTaps": 1
+        }
+      ],
+      "clockElapsedMs": 6900,
+      "setupMs": 100
+    }
+  }
+}

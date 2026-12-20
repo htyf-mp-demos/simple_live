@@ -1,6 +1,7 @@
 import { LiveDanmaku } from '../interface/liveDanmaku';
 import { LiveMessage } from '../model/liveMessage';
 import { TarsReader, TarsWriter } from '../common/tars';
+import { WebScoketUtils } from '../common/webSocketUtils';
 
 interface HuyaDanmakuArgs {
   ayyuid: number;
@@ -9,67 +10,46 @@ interface HuyaDanmakuArgs {
 }
 
 export class HuyaDanmaku implements LiveDanmaku {
-  private ws?: WebSocket;
+  private ws?: WebScoketUtils;
   private messageCallback?: (msg: any) => void;
-  private heartbeatTimer?: ReturnType<typeof setInterval>;
   private args?: HuyaDanmakuArgs;
-  private heartbeatInterval = 60 * 1000; // 60秒心跳
   private serverUrl = 'wss://cdnws.api.huya.com';
-  
+
   // 心跳数据（base64 解码后的二进制数据）
   private readonly heartbeatData = new Uint8Array([
-    0x00, 0x14, 0x1d, 0x00, 0x0c, 0x2c, 0x36, 0x00, 0x4c
+    0x00, 0x14, 0x1d, 0x00, 0x0c, 0x2c, 0x36, 0x00, 0x4c,
   ]);
 
   async connect(args: any): Promise<void> {
+    this.ws?.close();
     this.args = args as HuyaDanmakuArgs;
-    
-    return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(this.serverUrl);
-        (this.ws as any).binaryType = 'arraybuffer';
-
-        this.ws.onopen = () => {
-          this.joinRoom();
-          this.startHeartbeat();
-          if (this.messageCallback) {
-            this.messageCallback({ type: 'ready' });
-          }
-          resolve();
-        };
-
-        this.ws.onmessage = (event) => {
-          if (event.data instanceof ArrayBuffer) {
-            this.decodeMessage(new Uint8Array(event.data));
-          }
-        };
-
-        this.ws.onerror = (error) => {
-          console.error('WebSocket 错误:', error);
-          reject(error);
-        };
-
-        this.ws.onclose = (event) => {
-          this.stopHeartbeat();
-          if (this.messageCallback) {
-            this.messageCallback({
-              type: 'close',
-              message: `连接关闭: ${event.code} ${event.reason || ''}`,
-            });
-          }
-        };
-      } catch (error) {
-        reject(error);
-      }
+    this.ws = new WebScoketUtils({
+      url: this.serverUrl,
+      heartBeatTime: 60000,
+      onHeartBeat: () => this.ws?.send(this.heartbeatData),
+      onOpen: () => {
+        this.messageCallback?.({ type: 'ready' });
+        this.joinRoom();
+      },
+      onMessage: bytes => this.decodeMessage(new Uint8Array(bytes)),
+      onReconnect: () =>
+        this.messageCallback?.({
+          type: 'close',
+          message: '与服务器断开连接，正在尝试重连',
+        }),
+      onClose: message =>
+        this.messageCallback?.({
+          type: 'close',
+          message: message || '服务器连接失败',
+        }),
     });
+    await this.ws.connect();
   }
 
   async disconnect(): Promise<void> {
-    this.stopHeartbeat();
-    if (this.ws) {
-      this.ws.close();
-      this.ws = undefined;
-    }
+    this.ws?.close();
+    this.ws = undefined;
+    this.messageCallback = undefined;
   }
 
   onMessage(callback: (msg: any) => void): void {
@@ -82,7 +62,7 @@ export class HuyaDanmaku implements LiveDanmaku {
     const joinData = this.getJoinData(
       this.args.ayyuid,
       this.args.topSid,
-      this.args.subSid
+      this.args.topSid,
     );
     this.ws.send(joinData);
   }
@@ -102,22 +82,6 @@ export class HuyaDanmaku implements LiveDanmaku {
     command.writeInt(1, 0);
     command.writeBytes(body.toUint8Array(), 1);
     return command.toUint8Array();
-  }
-
-  private startHeartbeat() {
-    this.stopHeartbeat();
-    this.heartbeatTimer = setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-        this.ws.send(this.heartbeatData.buffer);
-      }
-    }, this.heartbeatInterval);
-  }
-
-  private stopHeartbeat() {
-    if (this.heartbeatTimer) {
-      clearInterval(this.heartbeatTimer);
-      this.heartbeatTimer = undefined;
-    }
   }
 
   decodeMessage(data: Uint8Array) {
@@ -175,9 +139,10 @@ export class HuyaDanmaku implements LiveDanmaku {
         userName,
         content,
         message: content,
-        color: fontColor > 0
-          ? `#${fontColor.toString(16).padStart(6, '0').slice(-6)}`
-          : '#ffffff',
+        color:
+          fontColor > 0
+            ? `#${fontColor.toString(16).padStart(6, '0').slice(-6)}`
+            : '#ffffff',
       } as LiveMessage);
     } catch (error) {
       console.error('解析弹幕消息失败:', error);

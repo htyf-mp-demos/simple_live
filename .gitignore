@@ -32,7 +32,7 @@ local.properties
 *.hprof
 .cxx/
 *.keystore
-!debug.keystore
+# Generate debug signing keys locally.
 .kotlin/
 
 # node.js
@@ -75,4 +75,26 @@ yarn-error.log
 !.yarn/versions
 
 dist/
+dist-ios/
+.htyf-ios-build/
 .htyf/
+
+# Local simulator preview packages and transient runtime evidence
+.htyf-migration/preview/
+.htyf-migration/card-preview/
+.htyf-migration/*.log
+
+# Ephemeral login challenges are local debug evidence only.
+.htyf-migration/evidence/target/*qr-login*
+
+# Immutable local candidate deliveries; generated packages only.
+.htyf-migration/deliveries/
+/.htyf-migration/tools/
+*.jks
+*.pem
+*.p12
+*.key
+*.mobileprovision
+.env.local
+.xcode.env.local
+project.private.config.json

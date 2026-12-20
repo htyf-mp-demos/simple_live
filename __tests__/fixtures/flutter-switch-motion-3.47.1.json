@@ -1,0 +1,2408 @@
+{
+  "sdk": "3.47.1",
+  "source": "Unchanged SettingsSwitch and actual Flutter painter; headless test touch stream",
+  "platform": "iOS",
+  "scope": "Framework timing/gesture reference, not native device or font acceptance",
+  "records": [
+    {
+      "scenario": "hold",
+      "phase": "idle",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285692030
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "down",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285692030
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "down",
+      "at": 50,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285692030
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "down",
+      "at": 100,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "down",
+      "at": 125,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.23698604106903076,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            20.0,
+            20.0,
+            4.739720821380615
+          ],
+          "argb": 437787680
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            10.578083753585815,
+            10.578083753585815,
+            18.84383249282837,
+            18.84383249282837,
+            9.421916246414185
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "down",
+      "at": 150,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.7755804806947708,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            20.0,
+            20.0,
+            15.511609613895416
+          ],
+          "argb": 437787680
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            7.346517115831375,
+            7.346517115831375,
+            25.30696576833725,
+            25.30696576833725,
+            12.653482884168625
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "down",
+      "at": 200,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 1.0,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "argb": 437787680
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            6.0,
+            6.0,
+            28.0,
+            28.0,
+            14.0
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "up",
+      "at": 200,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 1.0,
+      "reactionStatus": "AnimationStatus.reverse",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            20.0,
+            20.0,
+            20.0
+          ],
+          "argb": 437787680
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            6.0,
+            6.0,
+            28.0,
+            28.0,
+            14.0
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 225,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.08333333333333334,
+      "position": 0.38642619550228124,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.9595602750778198,
+      "reactionStatus": "AnimationStatus.reverse",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4291351003
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            22.348030507564545,
+            20.0,
+            19.191205501556396
+          ],
+          "argb": 438318921
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            11.038277208805084,
+            8.69024670124054,
+            33.38049340248108,
+            22.61950659751892,
+            11.30975329875946
+          ],
+          "argb": 4283784294
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 250,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.16666666666666669,
+      "position": 0.6662775850296021,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.7755804806947708,
+      "reactionStatus": "AnimationStatus.reverse",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4289839568
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            27.837108325958255,
+            20.0,
+            15.511609613895416
+          ],
+          "argb": 438651751
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            16.75184888839722,
+            8.914740562438965,
+            33.14740562438965,
+            22.17051887512207,
+            11.085259437561035
+          ],
+          "argb": 4284903548
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 275,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.25,
+      "position": 0.8481117981672287,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.23698604106903076,
+      "reactionStatus": "AnimationStatus.reverse",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4288459461
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawCircle\")",
+          "shape": [
+            33.891929185390474,
+            20.0,
+            4.739720821380615
+          ],
+          "argb": 438917243
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            22.403646981716157,
+            8.511717796325684,
+            29.117177963256836,
+            22.976564407348633,
+            11.488282203674316
+          ],
+          "argb": 4285957009
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 300,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.33333333333333337,
+      "position": 0.9603451939672232,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.reverse",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4287145147
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            25.720276494324207,
+            8.297325477004051,
+            26.973254770040516,
+            23.405349045991898,
+            11.702674522995949
+          ],
+          "argb": 4286944420
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 350,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.5,
+      "position": 1.0674425686150788,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4284844968
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            28.855748320743437,
+            8.098620610311627,
+            24.986206103116274,
+            23.802758779376745,
+            11.901379389688373
+          ],
+          "argb": 4291020231
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 400,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.6666666666666667,
+      "position": 1.0858493078500033,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4282939290
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            29.61710926145315,
+            8.019975379109383,
+            24.199753791093826,
+            23.960049241781235,
+            11.980024620890617
+          ],
+          "argb": 4292993763
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 450,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.8333333333333334,
+      "position": 1.0572142843157053,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4281624975
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            29.144285686314106,
+            8.0,
+            24.0,
+            24.0,
+            12.0
+          ],
+          "argb": 4294440951
+        }
+      ]
+    },
+    {
+      "scenario": "hold",
+      "phase": "after-up",
+      "at": 500,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 1.0,
+      "position": 1.0,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4281099147
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            28.0,
+            8.0,
+            24.0,
+            24.0,
+            12.0
+          ],
+          "argb": 4294967295
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "up",
+      "at": 30,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 55,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.08333333333333334,
+      "position": 0.38642619550228124,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4291351003
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            11.657783806324005,
+            9.30975329875946,
+            32.14148020744324,
+            21.38049340248108,
+            10.69024670124054
+          ],
+          "argb": 4284178534
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 80,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.16666666666666669,
+      "position": 0.6662775850296021,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4289839568
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            16.75184888839722,
+            8.914740562438965,
+            33.14740562438965,
+            22.17051887512207,
+            11.085259437561035
+          ],
+          "argb": 4285757308
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 105,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.25,
+      "position": 0.8481117981672287,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4288459461
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            22.403646981716157,
+            8.511717796325684,
+            29.117177963256836,
+            22.976564407348633,
+            11.488282203674316
+          ],
+          "argb": 4287204753
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 130,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.33333333333333337,
+      "position": 0.9603451939672232,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4287145147
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            25.720276494324207,
+            8.297325477004051,
+            26.973254770040516,
+            23.405349045991898,
+            11.702674522995949
+          ],
+          "argb": 4288586148
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 180,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.5,
+      "position": 1.0674425686150788,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4284844968
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            28.855748320743437,
+            8.098620610311627,
+            24.986206103116274,
+            23.802758779376745,
+            11.901379389688373
+          ],
+          "argb": 4291020231
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 230,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.6666666666666667,
+      "position": 1.0858493078500033,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4282939290
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            29.61710926145315,
+            8.019975379109383,
+            24.199753791093826,
+            23.960049241781235,
+            11.980024620890617
+          ],
+          "argb": 4292993763
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 280,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.8333333333333334,
+      "position": 1.0572142843157053,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4281624975
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            29.144285686314106,
+            8.0,
+            24.0,
+            24.0,
+            12.0
+          ],
+          "argb": 4294440951
+        }
+      ]
+    },
+    {
+      "scenario": "quick",
+      "phase": "after-up",
+      "at": 330,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 1.0,
+      "position": 1.0,
+      "positionStatus": "AnimationStatus.forward",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4281099147
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            28.0,
+            8.0,
+            24.0,
+            24.0,
+            12.0
+          ],
+          "argb": 4294967295
+        }
+      ]
+    },
+    {
+      "scenario": "short-drag",
+      "phase": "22",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "short-drag",
+      "phase": "up",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285692030
+        }
+      ]
+    },
+    {
+      "scenario": "long-drag",
+      "phase": "22",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4282533710
+        }
+      ]
+    },
+    {
+      "scenario": "long-drag",
+      "phase": "34",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.6,
+      "position": 0.6,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4287867840
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            22.243344202637672,
+            11.41444806754589,
+            19.513311594724655,
+            17.17110386490822,
+            8.58555193245411
+          ],
+          "argb": 4286417818
+        }
+      ]
+    },
+    {
+      "scenario": "long-drag",
+      "phase": "up",
+      "at": 0,
+      "value": true,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 1.0,
+      "position": 1.0,
+      "positionStatus": "AnimationStatus.completed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4281099147
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            28.0,
+            8.0,
+            24.0,
+            24.0,
+            12.0
+          ],
+          "argb": 4294967295
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "up",
+      "at": 30,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 1.0,
+      "position": 1.0,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4281099147
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            28.0,
+            8.0,
+            24.0,
+            24.0,
+            12.0
+          ],
+          "argb": 4291618303
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 55,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.9166666666666666,
+      "position": 0.6135738044977188,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4282676376
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            15.78773158788681,
+            8.896748900413513,
+            32.96748900413513,
+            22.206502199172974,
+            11.103251099586487
+          ],
+          "argb": 4290828014
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 80,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.8333333333333333,
+      "position": 0.3337224149703979,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4284187811
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            10.441783237457274,
+            9.255778312683105,
+            32.46533012390137,
+            21.48844337463379,
+            10.744221687316895
+          ],
+          "argb": 4290103773
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 105,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.75,
+      "position": 0.1518882018327713,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4285567918
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            10.432303869724274,
+            10.46484661102295,
+            25.210920333862305,
+            19.0703067779541,
+            9.53515338897705
+          ],
+          "argb": 4289379534
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 130,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.6666666666666666,
+      "position": 0.039654806032776824,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4286882232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            10.117166827619076,
+            11.108023568987846,
+            21.35185858607292,
+            17.783952862024307,
+            8.891976431012154
+          ],
+          "argb": 4288721088
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 180,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.5,
+      "position": -0.0674425686150788,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4289182411
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            9.763563134893777,
+            11.704138169065118,
+            17.775170985609293,
+            16.591723661869764,
+            8.295861830934882
+          ],
+          "argb": 4287535783
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 230,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.33333333333333326,
+      "position": -0.08584930785000333,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4291088089
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            10.10323543101549,
+            11.940073862671852,
+            16.359556823968887,
+            16.119852274656296,
+            8.059926137328148
+          ],
+          "argb": 4286613906
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 280,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.16666666666666663,
+      "position": -0.0572142843157053,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292402404
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            10.855714313685894,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285955460
+        }
+      ]
+    },
+    {
+      "scenario": "quick-reverse",
+      "phase": "after-up",
+      "at": 330,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285692030
+        }
+      ]
+    },
+    {
+      "scenario": "controlled-reject",
+      "phase": "34",
+      "at": 0,
+      "value": false,
+      "changes": 0,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.6,
+      "position": 0.6,
+      "positionStatus": "AnimationStatus.reverse",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.forward",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4287867840
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            22.243344202637672,
+            11.41444806754589,
+            19.513311594724655,
+            17.17110386490822,
+            8.58555193245411
+          ],
+          "argb": 4286417818
+        }
+      ]
+    },
+    {
+      "scenario": "controlled-reject",
+      "phase": "up",
+      "at": 0,
+      "value": false,
+      "changes": 1,
+      "rect": [
+        322.0,
+        417.0,
+        60.0,
+        40.0
+      ],
+      "raw": 0.0,
+      "position": 0.0,
+      "positionStatus": "AnimationStatus.dismissed",
+      "reaction": 0.0,
+      "reactionStatus": "AnimationStatus.dismissed",
+      "reactionComplete": false,
+      "inactiveReactionColor": 437787680,
+      "reactionColor": 439116683,
+      "splashRadius": 20.0,
+      "paint": [
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            4.0,
+            4.0,
+            52.0,
+            32.0,
+            16.0
+          ],
+          "argb": 4292928232
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            5.0,
+            5.0,
+            50.0,
+            30.0,
+            16.0
+          ],
+          "argb": 0
+        },
+        {
+          "kind": "Symbol(\"drawRRect\")",
+          "shape": [
+            12.0,
+            12.0,
+            16.0,
+            16.0,
+            8.0
+          ],
+          "argb": 4285692030
+        }
+      ]
+    }
+  ]
+}

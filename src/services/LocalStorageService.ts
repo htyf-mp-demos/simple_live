@@ -1,5 +1,8 @@
-// 本地存储服务
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { appDataStore } from './storageNative';
+import { ConfigurationSnapshot } from './AppDataStore';
+import { SHIELD_PREFIX, storageKeys } from './storageKeys';
+
+/** 保持既有键名和异步接口，所有设置、关注及历史经应用专用 MMKV 读写。 */
 
 export class LocalStorageService {
   private static instance: LocalStorageService;
@@ -12,127 +15,99 @@ export class LocalStorageService {
   }
 
   // 存储键名常量
-  static readonly kFirstRun = "FirstRun";
-  static readonly kPlayerScaleMode = "ScaleMode";
-  static readonly kSiteSort = "SiteSort";
-  static readonly kHomeSort = "HomeSort";
-  static readonly kThemeMode = "ThemeMode";
-  static readonly kDebugModeKey = "DebugMode";
-  static readonly kDanmuSize = "DanmuSize";
-  static readonly kDanmuSpeed = "DanmuSpeed";
-  static readonly kDanmuArea = "DanmuArea";
-  static readonly kDanmuOpacity = "DanmuOpacity";
-  static readonly kDanmuStrokeWidth = "DanmuStrokeWidth";
-  static readonly kDanmuHideScroll = "DanmuHideScroll";
-  static readonly kDanmuHideBottom = "DanmuHideBottom";
-  static readonly kDanmuHideTop = "DanmuHideTop";
-  static readonly kDanmuTopMargin = "DanmuTopMargin";
-  static readonly kDanmuBottomMargin = "DanmuBottomMargin";
-  static readonly kDanmuEnable = "DanmuEnable";
-  static readonly kDanmuFontWeight = "DanmuFontWeight";
-  static readonly kHardwareDecode = "HardwareDecode";
-  static readonly kChatTextSize = "ChatTextSize";
-  static readonly kChatTextGap = "ChatTextGap";
-  static readonly kChatBubbleStyle = "ChatBubbleStyle";
-  static readonly kQualityLevel = "QualityLevel";
-  static readonly kQualityLevelCellular = "QualityLevelCellular";
-  static readonly kAutoExitEnable = "AutoExitEnable";
-  static readonly kAutoExitDuration = "AutoExitDuration";
-  static readonly kRoomAutoExitDuration = "RoomAutoExitDuration";
-  static readonly kPlayerCompatMode = "PlayerCompatMode";
-  static readonly kPlayerAutoPause = "PlayerAutoPause";
-  static readonly kPlayerBufferSize = "PlayerBufferSize";
-  static readonly kPlayerForceHttps = "PlayerForceHttps";
-  static readonly kAutoFullScreen = "AutoFullScreen";
-  static readonly kPlayerShowSuperChat = "PlayerShowSuperChat";
-  static readonly kPlayerVolume = "PlayerVolume";
-  static readonly kPIPHideDanmu = "PIPHideDanmu";
-  static readonly kBilibiliCookie = "BilibiliCookie";
-  static readonly kStyleColor = "kStyleColor";
-  static readonly kIsDynamic = "kIsDynamic";
-  static readonly kBilibiliLoginTip = "BilibiliLoginTip";
-  static readonly kLogEnable = "LogEnable";
-  static readonly kCustomPlayerOutput = "CustomPlayerOutput";
-  static readonly kVideoOutputDriver = "VideoOutputDriver";
-  static readonly kVideoHardwareDecoder = "VideoHardwareDecoder";
-  static readonly kAudioOutputDriver = "AudioOutputDriver";
-  static readonly kAutoUpdateFollowEnable = "AutoUpdateFollowEnable";
-  static readonly kUpdateFollowDuration = "AutoUpdateFollowDuration";
-  static readonly kUpdateFollowThreadCount = "UpdateFollowThreadCount";
-  static readonly kWebDAVUri = "WebDAVUri";
-  static readonly kWebDAVUser = "WebDAVUser";
-  static readonly kWebDAVPassword = "kWebDAVPassword";
-  static readonly kWebDAVLastUploadTime = "kWebDAVLastUploadTime";
-  static readonly kWebDAVLastRecoverTime = "kWebDAVLastRecoverTime";
+  static readonly kFirstRun = storageKeys.kFirstRun;
+  static readonly kPlayerScaleMode = storageKeys.kPlayerScaleMode;
+  static readonly kSiteSort = storageKeys.kSiteSort;
+  static readonly kHomeSort = storageKeys.kHomeSort;
+  static readonly kThemeMode = storageKeys.kThemeMode;
+  static readonly kDebugModeKey = storageKeys.kDebugModeKey;
+  static readonly kDanmuSize = storageKeys.kDanmuSize;
+  static readonly kDanmuSpeed = storageKeys.kDanmuSpeed;
+  static readonly kDanmuArea = storageKeys.kDanmuArea;
+  static readonly kDanmuOpacity = storageKeys.kDanmuOpacity;
+  static readonly kDanmuStrokeWidth = storageKeys.kDanmuStrokeWidth;
+  static readonly kDanmuHideScroll = storageKeys.kDanmuHideScroll;
+  static readonly kDanmuHideBottom = storageKeys.kDanmuHideBottom;
+  static readonly kDanmuHideTop = storageKeys.kDanmuHideTop;
+  static readonly kDanmuTopMargin = storageKeys.kDanmuTopMargin;
+  static readonly kDanmuBottomMargin = storageKeys.kDanmuBottomMargin;
+  static readonly kDanmuEnable = storageKeys.kDanmuEnable;
+  static readonly kDanmuFontWeight = storageKeys.kDanmuFontWeight;
+  static readonly kHardwareDecode = storageKeys.kHardwareDecode;
+  static readonly kChatTextSize = storageKeys.kChatTextSize;
+  static readonly kChatTextGap = storageKeys.kChatTextGap;
+  static readonly kChatBubbleStyle = storageKeys.kChatBubbleStyle;
+  static readonly kQualityLevel = storageKeys.kQualityLevel;
+  static readonly kQualityLevelCellular = storageKeys.kQualityLevelCellular;
+  static readonly kAutoExitEnable = storageKeys.kAutoExitEnable;
+  static readonly kAutoExitDuration = storageKeys.kAutoExitDuration;
+  static readonly kRoomAutoExitDuration = storageKeys.kRoomAutoExitDuration;
+  static readonly kPlayerCompatMode = storageKeys.kPlayerCompatMode;
+  static readonly kPlayerAutoPause = storageKeys.kPlayerAutoPause;
+  static readonly kPlayerBufferSize = storageKeys.kPlayerBufferSize;
+  static readonly kPlayerForceHttps = storageKeys.kPlayerForceHttps;
+  static readonly kAutoFullScreen = storageKeys.kAutoFullScreen;
+  static readonly kPlayerShowSuperChat = storageKeys.kPlayerShowSuperChat;
+  static readonly kPlayerVolume = storageKeys.kPlayerVolume;
+  static readonly kPIPHideDanmu = storageKeys.kPIPHideDanmu;
+  static readonly kBilibiliCookie = storageKeys.kBilibiliCookie;
+  static readonly kDouyinCookie = storageKeys.kDouyinCookie;
+  static readonly kStyleColor = storageKeys.kStyleColor;
+  static readonly kIsDynamic = storageKeys.kIsDynamic;
+  static readonly kBilibiliLoginTip = storageKeys.kBilibiliLoginTip;
+  static readonly kLogEnable = storageKeys.kLogEnable;
+  static readonly kCustomPlayerOutput = storageKeys.kCustomPlayerOutput;
+  static readonly kVideoOutputDriver = storageKeys.kVideoOutputDriver;
+  static readonly kVideoHardwareDecoder = storageKeys.kVideoHardwareDecoder;
+  static readonly kAudioOutputDriver = storageKeys.kAudioOutputDriver;
+  static readonly kAutoUpdateFollowEnable = storageKeys.kAutoUpdateFollowEnable;
+  static readonly kUpdateFollowDuration = storageKeys.kUpdateFollowDuration;
+  static readonly kUpdateFollowThreadCount =
+    storageKeys.kUpdateFollowThreadCount;
+  static readonly kWebDAVUri = storageKeys.kWebDAVUri;
+  static readonly kWebDAVUser = storageKeys.kWebDAVUser;
+  static readonly kWebDAVPassword = storageKeys.kWebDAVPassword;
+  static readonly kWebDAVLastUploadTime = storageKeys.kWebDAVLastUploadTime;
+  static readonly kWebDAVLastRecoverTime = storageKeys.kWebDAVLastRecoverTime;
 
-  // 弹幕屏蔽列表的键前缀
-  private static readonly SHIELD_PREFIX = "DanmuShield_";
-
-  async getValue<T>(key: string, defaultValue: T): Promise<T> {
-    try {
-      const value = await AsyncStorage.getItem(key);
-      if (value === null) {
-        return defaultValue;
-      }
-      // 尝试解析 JSON
-      try {
-        return JSON.parse(value) as T;
-      } catch {
-        // 如果不是 JSON，直接返回字符串
-        return value as T;
-      }
-    } catch (error) {
-      console.error(`Get LocalStorage error: ${key}`, error);
-      return defaultValue;
-    }
+  /** 数据迁移完成前不创建业务页面；失败后可以再次调用重试。 */
+  initialize(): Promise<void> {
+    return appDataStore.initialize();
   }
 
-  async setValue<T>(key: string, value: T): Promise<void> {
-    try {
-      const stringValue = typeof value === 'string' ? value : JSON.stringify(value);
-      await AsyncStorage.setItem(key, stringValue);
-    } catch (error) {
-      console.error(`Set LocalStorage error: ${key}`, error);
-    }
+  getValue(key: string, defaultValue: number): Promise<number>;
+  getValue(key: string, defaultValue: boolean): Promise<boolean>;
+  getValue(key: string, defaultValue: string): Promise<string>;
+  getValue<T>(key: string, defaultValue: T): Promise<T>;
+  getValue<T>(key: string, defaultValue: T): Promise<T> {
+    return appDataStore.getValue(key, defaultValue);
   }
 
-  async removeValue(key: string): Promise<void> {
-    try {
-      await AsyncStorage.removeItem(key);
-    } catch (error) {
-      console.error(`Remove LocalStorage error: ${key}`, error);
-    }
+  setValue<T>(key: string, value: T): Promise<void> {
+    return appDataStore.setValue(key, value);
   }
-
-  // 弹幕屏蔽相关方法
-  async getShieldList(): Promise<Set<string>> {
-    try {
-      const keys = await AsyncStorage.getAllKeys();
-      const shieldKeys = keys.filter(key => key.startsWith(LocalStorageService.SHIELD_PREFIX));
-      const values = await AsyncStorage.multiGet(shieldKeys);
-      return new Set(values.map(([_, value]) => value || '').filter(Boolean));
-    } catch (error) {
-      console.error('Get shield list error', error);
-      return new Set();
-    }
+  removeValue(key: string): Promise<void> {
+    return appDataStore.removeValue(key);
   }
-
-  async addShield(keyword: string): Promise<void> {
-    await this.setValue(`${LocalStorageService.SHIELD_PREFIX}${keyword}`, keyword);
+  getShieldList(): Promise<Set<string>> {
+    return appDataStore.getShieldList();
   }
-
-  async removeShield(keyword: string): Promise<void> {
-    await this.removeValue(`${LocalStorageService.SHIELD_PREFIX}${keyword}`);
+  addShield(keyword: string): Promise<void> {
+    return this.setValue(SHIELD_PREFIX + keyword, keyword);
   }
-
-  async clearShield(): Promise<void> {
-    try {
-      const keys = await AsyncStorage.getAllKeys();
-      const shieldKeys = keys.filter(key => key.startsWith(LocalStorageService.SHIELD_PREFIX));
-      await AsyncStorage.multiRemove(shieldKeys);
-    } catch (error) {
-      console.error('Clear shield error', error);
-    }
+  removeShield(keyword: string): Promise<void> {
+    return this.removeValue(SHIELD_PREFIX + keyword);
+  }
+  clearShield(): Promise<void> {
+    return appDataStore.clearShield();
+  }
+  exportConfiguration(): Promise<ConfigurationSnapshot> {
+    return appDataStore.exportConfiguration();
+  }
+  importConfiguration(data: unknown): Promise<void> {
+    return appDataStore.importConfiguration(data);
+  }
+  resetConfiguration(): Promise<void> {
+    return appDataStore.resetConfiguration();
   }
 }
-

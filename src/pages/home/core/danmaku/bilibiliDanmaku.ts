@@ -2,6 +2,8 @@ import { LiveDanmaku } from '../interface/liveDanmaku';
 import { LiveMessage } from '../model/liveMessage';
 import { LiveSuperChatMessage } from '../interface/liveSuperChatMessage';
 import { inflate } from 'pako';
+import { decompress } from 'brotli/decompress';
+import { WebScoketUtils } from '../common/webSocketUtils';
 
 // React Native 兼容的 UTF-8 编码/解码工具
 const utf8Encode = (str: string): Uint8Array => {
@@ -78,71 +80,41 @@ interface BilibiliDanmakuArgs {
 }
 
 export class BilibiliDanmaku implements LiveDanmaku {
-  private ws?: WebSocket;
+  private ws?: WebScoketUtils;
   private messageCallback?: (msg: any) => void;
-  private heartbeatTimer?: ReturnType<typeof setInterval>;
   private args?: BilibiliDanmakuArgs;
-  private heartbeatInterval = 60 * 1000; // 60秒心跳
 
   async connect(args: any): Promise<void> {
+    this.ws?.close();
     this.args = args as BilibiliDanmakuArgs;
-    const wsUrl = `wss://${args.serverHost}/sub`;
-
-    return new Promise((resolve, reject) => {
-      try {
-        this.ws = new WebSocket(wsUrl, [], {
-          headers: args.cookie ? { cookie: args.cookie } : undefined,
-        } as any);
-        (this.ws as any).binaryType = 'arraybuffer';
-
-        this.ws.onopen = () => {
-          // 发送进房包
-          this.joinRoom();
-          // 开始心跳
-          this.startHeartbeat();
-          resolve();
-        };
-
-        this.ws.onmessage = async event => {
-          if (event.data instanceof ArrayBuffer) {
-            this.decodeMessage(new Uint8Array(event.data));
-          } else if (ArrayBuffer.isView(event.data)) {
-            const view = event.data as ArrayBufferView;
-            this.decodeMessage(
-              new Uint8Array(view.buffer, view.byteOffset, view.byteLength),
-            );
-          } else if (typeof event.data?.arrayBuffer === 'function') {
-            const buffer = await event.data.arrayBuffer();
-            this.decodeMessage(new Uint8Array(buffer));
-          }
-        };
-
-        this.ws.onerror = error => {
-          console.error('WebSocket 错误:', error);
-          reject(error);
-        };
-
-        this.ws.onclose = event => {
-          this.stopHeartbeat();
-          if (this.messageCallback) {
-            this.messageCallback({
-              type: 'close',
-              message: `连接关闭: ${event.code} ${event.reason || ''}`,
-            });
-          }
-        };
-      } catch (error) {
-        reject(error);
-      }
+    this.ws = new WebScoketUtils({
+      url: `wss://${args.serverHost}/sub`,
+      headers: args.cookie ? { cookie: args.cookie } : undefined,
+      heartBeatTime: 60000,
+      onHeartBeat: () => this.ws?.send(this.encodeData('', 2)),
+      onOpen: () => {
+        this.messageCallback?.({ type: 'ready' });
+        this.joinRoom();
+      },
+      onMessage: bytes => this.decodeMessage(new Uint8Array(bytes)),
+      onReconnect: () =>
+        this.messageCallback?.({
+          type: 'close',
+          message: '与服务器断开连接，正在尝试重连',
+        }),
+      onClose: message =>
+        this.messageCallback?.({
+          type: 'close',
+          message: message || '服务器连接失败',
+        }),
     });
+    await this.ws.connect();
   }
 
   async disconnect(): Promise<void> {
-    this.stopHeartbeat();
-    if (this.ws) {
-      this.ws.close();
-      this.ws = undefined;
-    }
+    this.ws?.close();
+    this.ws = undefined;
+    this.messageCallback = undefined;
   }
 
   onMessage(callback: (msg: any) => void): void {
@@ -152,12 +124,10 @@ export class BilibiliDanmaku implements LiveDanmaku {
   private joinRoom() {
     if (!this.args || !this.ws) return;
 
-    // 使用协议版本 1（JSON，无压缩）而不是 3（brotli压缩）
-    // 这样可以避免需要 brotli 解压库
     const joinData = {
       uid: this.args.uid,
       roomid: this.args.roomId,
-      protover: 1, // 改为 1，避免 brotli 压缩
+      protover: 3,
       buvid: this.args.buvid,
       platform: 'web',
       type: 2,
@@ -166,23 +136,6 @@ export class BilibiliDanmaku implements LiveDanmaku {
 
     const packet = this.encodeData(JSON.stringify(joinData), 7);
     this.ws.send(packet);
-  }
-
-  private startHeartbeat() {
-    this.stopHeartbeat();
-    this.heartbeatTimer = setInterval(() => {
-      if (this.ws && this.ws.readyState === WebSocket.OPEN) {
-        const packet = this.encodeData('', 2);
-        this.ws.send(packet);
-      }
-    }, this.heartbeatInterval);
-  }
-
-  private stopHeartbeat() {
-    if (this.heartbeatTimer) {
-      clearInterval(this.heartbeatTimer);
-      this.heartbeatTimer = undefined;
-    }
   }
 
   private encodeData(msg: string, action: number): ArrayBuffer {
@@ -261,13 +214,6 @@ export class BilibiliDanmaku implements LiveDanmaku {
       } else if (operation === 5) {
         // 通知，弹幕、广播等全部信息
         this.parseNotification(body, protocolVersion);
-      } else if (operation === 8) {
-        // 进房回应，空
-        if (this.messageCallback) {
-          this.messageCallback({
-            type: 'ready',
-          });
-        }
       }
     } catch (error) {
       console.error('解析消息失败:', error);
@@ -276,15 +222,28 @@ export class BilibiliDanmaku implements LiveDanmaku {
 
   private parseNotification(body: Uint8Array, protocolVersion: number) {
     try {
-      // 根据协议版本处理
-      if (protocolVersion === 2) {
-        this.decodeMessage(inflate(body));
-        return;
-      } else if (protocolVersion === 3) {
-        // brotli 压缩（React Native 中需要额外库）
-        // 压缩数据无法直接解析，需要先解压
-        // 暂时跳过，避免解析错误
-        console.debug('收到 brotli 压缩数据，跳过（需要解压库支持）');
+      if (protocolVersion === 2 || protocolVersion === 3) {
+        const decoded =
+          protocolVersion === 2 ? inflate(body) : decompress(body);
+        const header =
+          decoded.length >= 16
+            ? new DataView(
+                decoded.buffer,
+                decoded.byteOffset,
+                decoded.byteLength,
+              )
+            : undefined;
+        if (
+          header &&
+          header.getUint16(4) >= 16 &&
+          header.getUint32(0) >= header.getUint16(4) &&
+          header.getUint32(0) <= decoded.length
+        ) {
+          this.decodeMessage(decoded);
+        } else {
+          // 原版也接受解压后直接出现通知 JSON 的负载。
+          this.parseNotification(decoded, 0);
+        }
         return;
       }
 
@@ -305,7 +264,6 @@ export class BilibiliDanmaku implements LiveDanmaku {
         }
       }
     } catch (error) {
-      // 只有非压缩数据才会到这里，如果失败可能是数据格式问题
       console.error('解析通知失败:', error);
     }
   }
