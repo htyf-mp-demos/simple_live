@@ -1,14 +1,16 @@
+import { ThemeTextInput as TextInput } from '../../components/theme-controls';
+import { useThemeStyles, useAppTheme } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 // 弹幕屏蔽页面
 import React, { useState, useEffect } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Alert,
 } from 'react-native';
+import { Text } from '../../components/text';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
@@ -16,6 +18,9 @@ import PageHeader from '../../components/PageHeader';
 import { LocalStorageService } from '../../services/LocalStorageService';
 
 const DanmuShieldPage = () => {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const storage = LocalStorageService.getInstance();
@@ -107,14 +112,14 @@ const DanmuShieldPage = () => {
         </View>
 
         <View style={styles.keywordList}>
-          {Array.from(shieldList).map((keyword) => (
+          {Array.from(shieldList).map(keyword => (
             <TouchableOpacity
               key={keyword}
               style={styles.keywordItem}
               onPress={() => handleRemove(keyword)}
             >
               <Text style={styles.keywordText}>{keyword}</Text>
-              <Icon name="x" size={16} color="#999" />
+              <Icon name="x" size={16} color={colors.disabled} />
             </TouchableOpacity>
           ))}
         </View>
@@ -129,108 +134,108 @@ const DanmuShieldPage = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-    padding: 16,
-  },
-  inputContainer: {
-    flexDirection: 'row',
-    gap: 8,
-    marginBottom: 8,
-  },
-  input: {
-    flex: 1,
-    height: 44,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    backgroundColor: '#fff',
-    fontSize: 16,
-  },
-  addButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 16,
-    height: 44,
-    backgroundColor: '#3498db',
-    borderRadius: 8,
-    gap: 4,
-  },
-  addButtonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  hint: {
-    fontSize: 12,
-    color: '#999',
-    marginBottom: 16,
-  },
-  countContainer: {
-    marginBottom: 12,
-  },
-  countText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
-  },
-  keywordList: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-  },
-  keywordItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#fff',
-    gap: 8,
-  },
-  keywordText: {
-    fontSize: 14,
-    color: '#333',
-  },
-  emptyContainer: {
-    paddingVertical: 40,
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 14,
-    color: '#999',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    backButton: {
+      padding: 8,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: colors.text,
+    },
+    placeholder: {
+      width: 40,
+    },
+    content: {
+      flex: 1,
+      padding: 16,
+    },
+    inputContainer: {
+      flexDirection: 'row',
+      gap: 8,
+      marginBottom: 8,
+    },
+    input: {
+      flex: 1,
+      height: 44,
+      borderWidth: 1,
+      borderColor: colors.outline,
+      borderRadius: 8,
+      paddingHorizontal: 12,
+      backgroundColor: colors.surface,
+      fontSize: 16,
+    },
+    addButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      paddingHorizontal: 16,
+      height: 44,
+      backgroundColor: colors.primary,
+      borderRadius: 8,
+      gap: 4,
+    },
+    addButtonText: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '500',
+    },
+    hint: {
+      fontSize: 12,
+      color: colors.disabled,
+      marginBottom: 16,
+    },
+    countContainer: {
+      marginBottom: 12,
+    },
+    countText: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.textSecondary,
+    },
+    keywordList: {
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      gap: 12,
+    },
+    keywordItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingHorizontal: 12,
+      paddingVertical: 8,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.outline,
+      backgroundColor: colors.surface,
+      gap: 8,
+    },
+    keywordText: {
+      fontSize: 14,
+      color: colors.text,
+    },
+    emptyContainer: {
+      paddingVertical: 40,
+      alignItems: 'center',
+    },
+    emptyText: {
+      fontSize: 14,
+      color: colors.disabled,
+    },
+  });
 
 export default DanmuShieldPage;
-

@@ -5,12 +5,12 @@ import type {
   StyleProp,
   ViewStyle,
 } from 'react-native';
-import type { MutableRefObject, ReactElement } from 'react';
+import type { Ref, ReactElement } from 'react';
 import React, { memo, useState } from 'react';
 import { RefreshControl, ScrollView, View } from 'react-native';
 
 interface Props<T> extends Omit<ScrollViewProps, 'refreshControl'> {
-  innerRef?: MutableRefObject<ScrollView | undefined>;
+  innerRef?: Ref<React.ComponentRef<typeof ScrollView>>;
   loading?: boolean;
   refreshing?: RefreshControlProps['refreshing'];
   onRefresh?: RefreshControlProps['onRefresh'];
@@ -94,10 +94,10 @@ function MasonryList<T>(props: Props<T>): ReactElement {
             }}
             {...refreshControlProps}
           />
-        ) : null
+        ) : undefined
       }
       scrollEventThrottle={16}
-      onScroll={(e) => {
+      onScroll={e => {
         const nativeEvent: NativeScrollEvent = e.nativeEvent;
         if (isCloseToBottom(nativeEvent, onEndReachedThreshold || 0.0)) {
           onEndReached?.();
@@ -150,7 +150,7 @@ function MasonryList<T>(props: Props<T>): ReactElement {
 
                       return null;
                     })
-                    .filter((e) => !!e)}
+                    .filter(e => !!e)}
                 </View>
               );
             })}

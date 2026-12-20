@@ -1,13 +1,10 @@
+import { ThemeSwitch as Switch } from '../../components/theme-controls';
+import { useThemeStyles } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 // 直播设置页面
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Text } from '../../components/text';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
@@ -15,6 +12,8 @@ import PageHeader from '../../components/PageHeader';
 import { LocalStorageService } from '../../services/LocalStorageService';
 
 const PlaySettingsPage = () => {
+  const styles = useThemeStyles(createStyles);
+
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const storage = LocalStorageService.getInstance();
@@ -32,22 +31,22 @@ const PlaySettingsPage = () => {
 
   const loadSettings = async () => {
     setHardwareDecode(
-      await storage.getValue(LocalStorageService.kHardwareDecode, true)
+      await storage.getValue(LocalStorageService.kHardwareDecode, true),
     );
     setQualityLevel(
-      await storage.getValue(LocalStorageService.kQualityLevel, 1)
+      await storage.getValue(LocalStorageService.kQualityLevel, 1),
     );
     setQualityLevelCellular(
-      await storage.getValue(LocalStorageService.kQualityLevelCellular, 1)
+      await storage.getValue(LocalStorageService.kQualityLevelCellular, 1),
     );
     setPlayerAutoPause(
-      await storage.getValue(LocalStorageService.kPlayerAutoPause, false)
+      await storage.getValue(LocalStorageService.kPlayerAutoPause, false),
     );
     setPlayerForceHttps(
-      await storage.getValue(LocalStorageService.kPlayerForceHttps, false)
+      await storage.getValue(LocalStorageService.kPlayerForceHttps, false),
     );
     setAutoFullScreen(
-      await storage.getValue(LocalStorageService.kAutoFullScreen, false)
+      await storage.getValue(LocalStorageService.kAutoFullScreen, false),
     );
   };
 
@@ -71,12 +70,13 @@ const PlaySettingsPage = () => {
                 <Text style={styles.settingDesc}>使用硬件加速解码视频</Text>
               </View>
               <Switch
+                accessibilityLabel="硬件解码"
                 value={hardwareDecode}
-                onValueChange={async (value) => {
+                onValueChange={async value => {
                   setHardwareDecode(value);
                   await storage.setValue(
                     LocalStorageService.kHardwareDecode,
-                    value
+                    value,
                   );
                 }}
               />
@@ -85,17 +85,16 @@ const PlaySettingsPage = () => {
             <View style={styles.settingItem}>
               <View style={styles.settingInfo}>
                 <Text style={styles.settingLabel}>自动暂停</Text>
-                <Text style={styles.settingDesc}>
-                  切换到后台时自动暂停播放
-                </Text>
+                <Text style={styles.settingDesc}>切换到后台时自动暂停播放</Text>
               </View>
               <Switch
+                accessibilityLabel="自动暂停"
                 value={playerAutoPause}
-                onValueChange={async (value) => {
+                onValueChange={async value => {
                   setPlayerAutoPause(value);
                   await storage.setValue(
                     LocalStorageService.kPlayerAutoPause,
-                    value
+                    value,
                   );
                 }}
               />
@@ -104,17 +103,16 @@ const PlaySettingsPage = () => {
             <View style={styles.settingItem}>
               <View style={styles.settingInfo}>
                 <Text style={styles.settingLabel}>强制 HTTPS</Text>
-                <Text style={styles.settingDesc}>
-                  强制使用 HTTPS 协议播放
-                </Text>
+                <Text style={styles.settingDesc}>强制使用 HTTPS 协议播放</Text>
               </View>
               <Switch
+                accessibilityLabel="强制 HTTPS"
                 value={playerForceHttps}
-                onValueChange={async (value) => {
+                onValueChange={async value => {
                   setPlayerForceHttps(value);
                   await storage.setValue(
                     LocalStorageService.kPlayerForceHttps,
-                    value
+                    value,
                   );
                 }}
               />
@@ -126,12 +124,13 @@ const PlaySettingsPage = () => {
                 <Text style={styles.settingDesc}>进入直播间时自动全屏</Text>
               </View>
               <Switch
+                accessibilityLabel="自动全屏"
                 value={autoFullScreen}
-                onValueChange={async (value) => {
+                onValueChange={async value => {
                   setAutoFullScreen(value);
                   await storage.setValue(
                     LocalStorageService.kAutoFullScreen,
-                    value
+                    value,
                   );
                 }}
               />
@@ -145,7 +144,7 @@ const PlaySettingsPage = () => {
             <View style={styles.settingItem}>
               <Text style={styles.settingLabel}>WiFi 网络清晰度</Text>
               <View style={styles.qualitySelector}>
-                {qualityOptions.map((option) => (
+                {qualityOptions.map(option => (
                   <TouchableOpacity
                     key={option.value}
                     style={[
@@ -157,7 +156,7 @@ const PlaySettingsPage = () => {
                       setQualityLevel(option.value);
                       await storage.setValue(
                         LocalStorageService.kQualityLevel,
-                        option.value
+                        option.value,
                       );
                     }}
                   >
@@ -178,7 +177,7 @@ const PlaySettingsPage = () => {
             <View style={styles.settingItem}>
               <Text style={styles.settingLabel}>移动网络清晰度</Text>
               <View style={styles.qualitySelector}>
-                {qualityOptions.map((option) => (
+                {qualityOptions.map(option => (
                   <TouchableOpacity
                     key={option.value}
                     style={[
@@ -190,7 +189,7 @@ const PlaySettingsPage = () => {
                       setQualityLevelCellular(option.value);
                       await storage.setValue(
                         LocalStorageService.kQualityLevelCellular,
-                        option.value
+                        option.value,
                       );
                     }}
                   >
@@ -214,95 +213,95 @@ const PlaySettingsPage = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
-    marginBottom: 8,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  settingItem: {
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  settingInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  settingLabel: {
-    fontSize: 16,
-    color: '#333',
-    marginBottom: 4,
-  },
-  settingDesc: {
-    fontSize: 12,
-    color: '#999',
-  },
-  qualitySelector: {
-    flexDirection: 'row',
-    gap: 8,
-    marginTop: 8,
-  },
-  qualityButton: {
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    backgroundColor: '#fff',
-  },
-  qualityButtonActive: {
-    borderColor: '#3498db',
-    backgroundColor: '#e3f2fd',
-  },
-  qualityButtonText: {
-    fontSize: 14,
-    color: '#666',
-  },
-  qualityButtonTextActive: {
-    color: '#3498db',
-    fontWeight: '500',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    backButton: {
+      padding: 8,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: colors.text,
+    },
+    placeholder: {
+      width: 40,
+    },
+    content: {
+      flex: 1,
+    },
+    section: {
+      marginTop: 16,
+      paddingHorizontal: 16,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    card: {
+      backgroundColor: colors.settingsCard,
+      borderRadius: 8,
+      overflow: 'hidden',
+    },
+    settingItem: {
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    settingInfo: {
+      flex: 1,
+      marginRight: 12,
+    },
+    settingLabel: {
+      fontSize: 16,
+      color: colors.text,
+      marginBottom: 4,
+    },
+    settingDesc: {
+      fontSize: 12,
+      color: colors.disabled,
+    },
+    qualitySelector: {
+      flexDirection: 'row',
+      gap: 8,
+      marginTop: 8,
+    },
+    qualityButton: {
+      paddingHorizontal: 16,
+      paddingVertical: 8,
+      borderRadius: 20,
+      borderWidth: 1,
+      borderColor: colors.outline,
+      backgroundColor: colors.surface,
+    },
+    qualityButtonActive: {
+      borderColor: colors.primary,
+      backgroundColor: colors.primaryContainer,
+    },
+    qualityButtonText: {
+      fontSize: 14,
+      color: colors.textSecondary,
+    },
+    qualityButtonTextActive: {
+      color: colors.primary,
+      fontWeight: '500',
+    },
+  });
 
 export default PlaySettingsPage;
-

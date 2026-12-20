@@ -1,4 +1,4 @@
-import axios from 'axios';
+import axios from '../../../../services/httpClient';
 import { standaloneMd5Source } from '../common/standaloneMd5';
 
 const DOUYU_USER_AGENT =
@@ -109,7 +109,7 @@ export class DouyuSite {
     return { urls };
   }
 
-  async getPlayUrl(roomId, args, rate, cdn) {
+  async getPlayUrl(roomId: string, args: string, rate: number, cdn: string) {
     const data = `${args}&cdn=${cdn}&rate=${rate}`;
     const resp = await axios.post(
       `https://www.douyu.com/lapi/live/getH5Play/${roomId}`,
@@ -158,7 +158,7 @@ export class DouyuSite {
     }
   }
 
-  async getRoomDetail(roomId) {
+  async getRoomDetail(roomId: string) {
     const roomInfo = await this._getRoomInfo(roomId);
     const jsEncResult = await axios.get(
       `https://www.douyu.com/swf_api/homeH5Enc?rids=${roomId}`,
@@ -187,7 +187,7 @@ export class DouyuSite {
     };
   }
 
-  async _getRoomInfo(roomId) {
+  async _getRoomInfo(roomId: string) {
     const resp = await axios.get(`https://www.douyu.com/betard/${roomId}`, {
       headers: {
         referer: `https://www.douyu.com/${roomId}`,
@@ -228,7 +228,7 @@ export class DouyuSite {
     return result;
   }
 
-  async searchRooms(keyword, page = 1) {
+  async searchRooms(keyword: string, page = 1) {
     const did = this.generateRandomString(32);
     const resp = await axios.get(
       'https://www.douyu.com/japi/search/api/searchShow',
@@ -262,7 +262,7 @@ export class DouyuSite {
     return { hasMore, items };
   }
 
-  async searchAnchors(keyword, page = 1) {
+  async searchAnchors(keyword: string, page = 1) {
     const did = this.generateRandomString(32);
     const resp = await axios.get(
       'https://www.douyu.com/japi/search/api/searchUser',
@@ -298,12 +298,12 @@ export class DouyuSite {
     return { hasMore, items };
   }
 
-  async getLiveStatus(roomId) {
+  async getLiveStatus(roomId: string) {
     const roomInfo = await this._getRoomInfo(roomId);
     return roomInfo.show_status === 1 && roomInfo.videoLoop !== 1;
   }
 
-  generateRandomString(length) {
+  generateRandomString(length: number) {
     let result = '';
     for (let i = 0; i < length; i++) {
       result += Math.floor(Math.random() * 16).toString(16);
@@ -311,7 +311,7 @@ export class DouyuSite {
     return result;
   }
 
-  parseHotNum(hn) {
+  parseHotNum(hn: string) {
     try {
       let num = parseFloat(hn.replace('万', ''));
       if (hn.includes('万')) num *= 10000;
@@ -321,7 +321,7 @@ export class DouyuSite {
     }
   }
 
-  async getSuperChatMessage(roomId) {
+  async getSuperChatMessage(roomId: string) {
     // 尚不支持
     return [];
   }

@@ -1,225 +1,294 @@
-// 主页设置页面
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
+  Image,
   ScrollView,
+  StyleSheet,
   TouchableOpacity,
-  Alert,
+  View,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/Feather';
-import PageHeader from '../../components/PageHeader';
-import { LocalStorageService } from '../../services/LocalStorageService';
-import { Sites } from '../../app/sites';
+import { GestureDetector } from 'react-native-gesture-handler';
+import { useAppTheme } from '../../app/theme';
+import { normalizePageOrder } from '../../app/navigationLayout';
 import { allHomePages } from '../../app/constants';
+import { Sites } from '../../app/sites';
+import PageHeader from '../../components/PageHeader';
+import FixedReorderGroup, {
+  SortItem,
+} from '../../components/fixed-reorder-group';
+import SourceIcon from '../../components/follow-source-icon';
+import SourceFontRuns, {
+  sourceFontPaintStyle,
+} from '../../components/source-font-runs';
+import { Text } from '../../components/text';
+import { useInTreeDialog } from '../../components/use-in-tree-dialog';
+import { LocalStorageService } from '../../services/LocalStorageService';
 
-const IndexedSettingsPage = () => {
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
+type Order = { home: string[]; site: string[] };
+const homeIcons = {
+  recommend: 'homeSmile',
+  follow: 'heart',
+  category: 'apps',
+  user: 'userSmile',
+} as const;
+
+/** Original compact whole-row drag lists. Stored orders apply when the existing
+ * navigation/platform consumers next mount, as the source restart note states. */
+export default function IndexedSettingsPage() {
+  const { colors } = useAppTheme();
   const storage = LocalStorageService.getInstance();
-
-  const [siteSort, setSiteSort] = useState<string[]>([]);
-  const [homeSort, setHomeSort] = useState<string[]>([]);
-
-  useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
-    const defaultSiteSort = Object.keys(Sites.allSites).join(',');
-    const siteSortStr = await storage.getValue(
-      LocalStorageService.kSiteSort,
-      defaultSiteSort
-    );
-    const sites = typeof siteSortStr === 'string' ? siteSortStr.split(',') : defaultSiteSort.split(',');
-    setSiteSort(sites.filter(key => Sites.allSites[key]));
-
-    const defaultHomeSort = Object.keys(allHomePages).join(',');
-    const homeSortStr = await storage.getValue(
-      LocalStorageService.kHomeSort,
-      defaultHomeSort
-    );
-    const homes = typeof homeSortStr === 'string' ? homeSortStr.split(',') : defaultHomeSort.split(',');
-    setHomeSort(homes.filter(key => allHomePages[key]));
-  };
-
-  const updateSiteSort = async (oldIndex: number, newIndex: number) => {
-    if (oldIndex === newIndex) return;
-    
-    const newSort = [...siteSort];
-    const [removed] = newSort.splice(oldIndex, 1);
-    newSort.splice(newIndex, 0, removed);
-    
-    setSiteSort(newSort);
-    await storage.setValue(LocalStorageService.kSiteSort, newSort.join(','));
-    Alert.alert('提示', '平台排序已更新，重启应用后生效');
-  };
-
-  const updateHomeSort = async (oldIndex: number, newIndex: number) => {
-    if (oldIndex === newIndex) return;
-    
-    const newSort = [...homeSort];
-    const [removed] = newSort.splice(oldIndex, 1);
-    newSort.splice(newIndex, 0, removed);
-    
-    setHomeSort(newSort);
-    await storage.setValue(LocalStorageService.kHomeSort, newSort.join(','));
-    Alert.alert('提示', '主页排序已更新，重启应用后生效');
-  };
-
-  const moveItem = (array: string[], index: number, direction: 'up' | 'down') => {
-    const newIndex = direction === 'up' ? index - 1 : index + 1;
-    if (newIndex < 0 || newIndex >= array.length) return;
-    
-    if (array === siteSort) {
-      updateSiteSort(index, newIndex);
-    } else {
-      updateHomeSort(index, newIndex);
+  const { showMessage, dialog } = useInTreeDialog();
+  const [order, setOrder] = useState<Order>();
+  const [busy, setBusy] = useState(false),
+    [loadError, setLoadError] = useState(false);
+  const live = useRef(true),
+    saving = useRef(false),
+    loadSequence = useRef(0);
+  const current = useRef(order);
+  current.current = order;
+  const load = async () => {
+    const sequence = ++loadSequence.current;
+    setLoadError(false);
+    try {
+      const homeKeys = Object.keys(allHomePages),
+        siteKeys = Object.keys(Sites.allSites);
+      const [home, site] = await Promise.all([
+        storage.getValue(LocalStorageService.kHomeSort, homeKeys.join(',')),
+        storage.getValue(LocalStorageService.kSiteSort, siteKeys.join(',')),
+      ]);
+      if (live.current && loadSequence.current === sequence)
+        setOrder({
+          home: normalizePageOrder(home, homeKeys),
+          site: normalizePageOrder(site, siteKeys),
+        });
+    } catch {
+      if (live.current && loadSequence.current === sequence) setLoadError(true);
     }
   };
-
-  const renderSortableList = (
-    items: string[],
-    getLabel: (key: string) => string,
-    getIcon: (key: string) => string,
-    onMove: (oldIndex: number, newIndex: number) => void
+  useEffect(() => {
+    live.current = true;
+    void load();
+    return () => {
+      live.current = false;
+      ++loadSequence.current;
+    };
+  }, []);
+  const save = async (
+    kind: keyof Order,
+    id: string,
+    index: number,
+    expected: readonly string[],
   ) => {
-    return items.map((key, index) => (
-      <View key={key} style={styles.sortItem}>
-        <View style={styles.sortItemContent}>
-          <Icon name={getIcon(key)} size={20} color="#333" />
-          <Text style={styles.sortItemText}>{getLabel(key)}</Text>
-        </View>
-        <View style={styles.sortItemActions}>
-          <TouchableOpacity
-            style={[styles.sortButton, index === 0 && styles.sortButtonDisabled]}
-            onPress={() => moveItem(items, index, 'up')}
-            disabled={index === 0}
-          >
-            <Icon name="chevron-up" size={20} color={index === 0 ? '#ccc' : '#666'} />
-          </TouchableOpacity>
-          <TouchableOpacity
-            style={[styles.sortButton, index === items.length - 1 && styles.sortButtonDisabled]}
-            onPress={() => moveItem(items, index, 'down')}
-            disabled={index === items.length - 1}
-          >
-            <Icon name="chevron-down" size={20} color={index === items.length - 1 ? '#ccc' : '#666'} />
-          </TouchableOpacity>
-        </View>
-      </View>
-    ));
+    const before = current.current,
+      ids = before?.[kind];
+    if (
+      !live.current ||
+      saving.current ||
+      !before ||
+      !ids ||
+      ids.length !== expected.length ||
+      ids.some((value, i) => value !== expected[i])
+    )
+      return;
+    const from = ids.indexOf(id);
+    if (
+      from < 0 ||
+      !Number.isInteger(index) ||
+      index < 0 ||
+      index >= ids.length ||
+      from === index
+    )
+      return;
+    const next = [...ids];
+    next.splice(index, 0, next.splice(from, 1)[0]);
+    saving.current = true;
+    setBusy(true);
+    try {
+      await storage.setValue(
+        kind === 'home'
+          ? LocalStorageService.kHomeSort
+          : LocalStorageService.kSiteSort,
+        next.join(','),
+      );
+      if (live.current) setOrder({ ...before, [kind]: next });
+    } finally {
+      saving.current = false;
+      if (live.current) setBusy(false);
+    }
   };
-
+  const sections = [
+    {
+      id: 'home',
+      items: (order?.home ?? []).map(id => ({
+        id,
+        label: allHomePages[id].title,
+        leading: (
+          <SourceIcon
+            name={homeIcons[id as keyof typeof homeIcons]}
+            color={colors.textSecondary}
+          />
+        ),
+      })),
+      onMove: (id: string, index: number, expected: readonly string[]) =>
+        save('home', id, index, expected),
+    },
+    {
+      id: 'site',
+      items: (order?.site ?? []).map(id => ({
+        id,
+        label: Sites.allSites[id].name,
+        leading: (
+          <Image
+            source={Sites.allSites[id].logo}
+            style={styles.logo}
+            accessible={false}
+          />
+        ),
+      })),
+      onMove: (id: string, index: number, expected: readonly string[]) =>
+        save('site', id, index, expected),
+    },
+  ];
+  const renderItem = (item: SortItem) => (
+    <>
+      <View style={styles.leading}>{item.leading}</View>
+      <View style={styles.label}>
+        <Text
+          style={[
+            styles.rowText,
+            { color: colors.text },
+            sourceFontPaintStyle(0.5),
+          ]}
+        >
+          <SourceFontRuns value={item.label} size={16} spacing={0.5} />
+        </Text>
+      </View>
+      <SourceIcon name="dragHandle" color={colors.textSecondary} />
+    </>
+  );
   return (
-    <View style={styles.container}>
-      <PageHeader title="主页设置" />
-
-      <ScrollView style={styles.content}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>主页排序 (长按拖动排序，重启后生效)</Text>
-          <View style={styles.card}>
-            {renderSortableList(
-              homeSort,
-              (key) => allHomePages[key]?.title || key,
-              (key) => allHomePages[key]?.iconName || 'circle',
-              updateHomeSort
-            )}
-          </View>
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>平台排序 (长按拖动排序，重启后生效)</Text>
-          <View style={styles.card}>
-            {renderSortableList(
-              siteSort,
-              (key) => Sites.allSites[key]?.name || key,
-              () => 'tv',
-              updateSiteSort
-            )}
-          </View>
-        </View>
-      </ScrollView>
+    <View style={[styles.root, { backgroundColor: colors.background }]}>
+      <FixedReorderGroup
+        sections={sections}
+        enabled={!!order && !busy}
+        rowHeight={48}
+        rowStyle={styles.row}
+        cardStyle={{ ...styles.card, backgroundColor: colors.settingsCard }}
+        cardOutline={styles.cardOutline}
+        proxyColor={colors.background}
+        renderItem={renderItem}
+        onError={() => {
+          void showMessage('错误', '排序保存失败，请重试');
+        }}
+      >
+        {(lists, scroll, dragging, measure) => (
+          <>
+            <PageHeader title="主页设置" />
+            <GestureDetector gesture={scroll}>
+              <ScrollView
+                testID="indexed-sort-scroll"
+                scrollEnabled={!dragging}
+                contentContainerStyle={styles.content}
+                onScroll={measure}
+                scrollEventThrottle={16}
+              >
+                {loadError ? (
+                  <TouchableOpacity
+                    accessibilityRole="button"
+                    accessibilityLabel="重新加载排序"
+                    onPress={() => {
+                      void load();
+                    }}
+                  >
+                    <Text style={{ color: colors.text }}>
+                      排序加载失败，点击重试
+                    </Text>
+                  </TouchableOpacity>
+                ) : (
+                  <>
+                    <Text
+                      style={[
+                        styles.heading,
+                        styles.firstHeading,
+                        { color: colors.text },
+                        sourceFontPaintStyle(0.1),
+                      ]}
+                    >
+                      <SourceFontRuns
+                        value="主页排序 (长按拖动排序，重启后生效)"
+                        size={14}
+                        spacing={0.1}
+                      />
+                    </Text>
+                    {lists.home}
+                    <Text
+                      style={[
+                        styles.heading,
+                        styles.nextHeading,
+                        { color: colors.text },
+                        sourceFontPaintStyle(0.1),
+                      ]}
+                    >
+                      <SourceFontRuns
+                        value="平台排序 (长按拖动排序，重启后生效)"
+                        size={14}
+                        spacing={0.1}
+                      />
+                    </Text>
+                    {lists.site}
+                  </>
+                )}
+              </ScrollView>
+            </GestureDetector>
+          </>
+        )}
+      </FixedReorderGroup>
+      {dialog}
     </View>
   );
-};
-
+}
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-  },
-  sectionTitle: {
+  root: { flex: 1 },
+  content: { padding: 12 },
+  heading: {
     fontSize: 14,
+    lineHeight: 20,
     fontWeight: '500',
-    color: '#666',
-    marginBottom: 8,
+    letterSpacing: 0.1,
+    paddingHorizontal: 12,
   },
+  firstHeading: { paddingBottom: 12 },
+  nextHeading: { paddingTop: 24, paddingBottom: 12 },
   card: {
-    backgroundColor: '#fff',
     borderRadius: 8,
-    overflow: 'hidden',
   },
-  sortItem: {
+  cardOutline: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    left: 0,
+    right: 0,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: 'rgba(158,158,158,0.09803921568627451)',
+  },
+  row: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
+    paddingLeft: 16,
+    paddingRight: 24,
   },
-  sortItemContent: {
-    flexDirection: 'row',
+  leading: {
+    width: 24,
+    height: 24,
     alignItems: 'center',
-    flex: 1,
+    justifyContent: 'center',
   },
-  sortItemText: {
+  logo: { width: 24, height: 24 },
+  label: { flex: 1, marginLeft: 12, marginRight: 12 },
+  rowText: {
     fontSize: 16,
-    color: '#333',
-    marginLeft: 12,
-  },
-  sortItemActions: {
-    flexDirection: 'row',
-    gap: 8,
-  },
-  sortButton: {
-    padding: 4,
-  },
-  sortButtonDisabled: {
-    opacity: 0.3,
+    lineHeight: 24,
+    letterSpacing: 0.5,
+    fontWeight: '400',
   },
 });
-
-export default IndexedSettingsPage;
-

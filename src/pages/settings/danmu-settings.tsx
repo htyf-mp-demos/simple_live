@@ -1,13 +1,10 @@
+import { ThemeSwitch as Switch } from '../../components/theme-controls';
+import { useThemeStyles, useAppTheme } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 // 弹幕设置页面
 import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-} from 'react-native';
+import { View, StyleSheet, ScrollView, TouchableOpacity } from 'react-native';
+import { Text } from '../../components/text';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Icon from 'react-native-vector-icons/Feather';
@@ -15,6 +12,9 @@ import PageHeader from '../../components/PageHeader';
 import { LocalStorageService } from '../../services/LocalStorageService';
 
 const DanmuSettingsPage = () => {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
   const navigation = useNavigation();
   const insets = useSafeAreaInsets();
   const storage = LocalStorageService.getInstance();
@@ -35,32 +35,34 @@ const DanmuSettingsPage = () => {
 
   const loadSettings = async () => {
     setDanmuEnable(
-      await storage.getValue(LocalStorageService.kDanmuEnable, true)
+      await storage.getValue(LocalStorageService.kDanmuEnable, true),
     );
     setDanmuArea(await storage.getValue(LocalStorageService.kDanmuArea, 0.8));
     setDanmuOpacity(
-      await storage.getValue(LocalStorageService.kDanmuOpacity, 1.0)
+      await storage.getValue(LocalStorageService.kDanmuOpacity, 1.0),
     );
     setDanmuSize(await storage.getValue(LocalStorageService.kDanmuSize, 16.0));
     setDanmuFontWeight(
-      await storage.getValue(LocalStorageService.kDanmuFontWeight, 3)
+      await storage.getValue(LocalStorageService.kDanmuFontWeight, 3),
     );
-    setDanmuSpeed(await storage.getValue(LocalStorageService.kDanmuSpeed, 10.0));
+    setDanmuSpeed(
+      await storage.getValue(LocalStorageService.kDanmuSpeed, 10.0),
+    );
     setDanmuStrokeWidth(
-      await storage.getValue(LocalStorageService.kDanmuStrokeWidth, 2.0)
+      await storage.getValue(LocalStorageService.kDanmuStrokeWidth, 2.0),
     );
     setDanmuTopMargin(
-      await storage.getValue(LocalStorageService.kDanmuTopMargin, 0.0)
+      await storage.getValue(LocalStorageService.kDanmuTopMargin, 0.0),
     );
     setDanmuBottomMargin(
-      await storage.getValue(LocalStorageService.kDanmuBottomMargin, 0.0)
+      await storage.getValue(LocalStorageService.kDanmuBottomMargin, 0.0),
     );
   };
 
   const updateNumber = async (
     key: string,
     value: number,
-    setter: (v: number) => void
+    setter: (v: number) => void,
   ) => {
     setter(value);
     await storage.setValue(key, value);
@@ -120,7 +122,11 @@ const DanmuSettingsPage = () => {
             }}
             disabled={value <= min}
           >
-            <Icon name="minus" size={16} color={value <= min ? '#ccc' : '#333'} />
+            <Icon
+              name="minus"
+              size={16}
+              color={value <= min ? colors.disabled : colors.text}
+            />
           </TouchableOpacity>
           <Text style={styles.numberValue}>
             {displayValue || `${value}${unit}`}
@@ -137,7 +143,11 @@ const DanmuSettingsPage = () => {
             }}
             disabled={value >= max}
           >
-            <Icon name="plus" size={16} color={value >= max ? '#ccc' : '#333'} />
+            <Icon
+              name="plus"
+              size={16}
+              color={value >= max ? colors.disabled : colors.text}
+            />
           </TouchableOpacity>
         </View>
       </View>
@@ -160,7 +170,7 @@ const DanmuSettingsPage = () => {
               }}
             >
               <Text style={styles.actionItemText}>关键词屏蔽</Text>
-              <Icon name="chevron-right" size={20} color="#999" />
+              <Icon name="chevron-right" size={20} color={colors.disabled} />
             </TouchableOpacity>
           </View>
         </View>
@@ -174,11 +184,11 @@ const DanmuSettingsPage = () => {
               </View>
               <Switch
                 value={danmuEnable}
-                onValueChange={async (value) => {
+                onValueChange={async value => {
                   setDanmuEnable(value);
                   await storage.setValue(
                     LocalStorageService.kDanmuEnable,
-                    value
+                    value,
                   );
                 }}
               />
@@ -193,11 +203,11 @@ const DanmuSettingsPage = () => {
               max={100}
               step={10}
               unit="%"
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuArea,
                   value / 100.0,
-                  setDanmuArea
+                  setDanmuArea,
                 );
               }}
             />
@@ -211,11 +221,11 @@ const DanmuSettingsPage = () => {
               max={100}
               step={10}
               unit="%"
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuOpacity,
                   value / 100.0,
-                  setDanmuOpacity
+                  setDanmuOpacity,
                 );
               }}
             />
@@ -228,11 +238,11 @@ const DanmuSettingsPage = () => {
               min={8}
               max={48}
               step={1}
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuSize,
                   value,
-                  setDanmuSize
+                  setDanmuSize,
                 );
               }}
             />
@@ -246,11 +256,11 @@ const DanmuSettingsPage = () => {
               max={8}
               step={1}
               displayValue={fontWeightOptions[danmuFontWeight]}
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuFontWeight,
                   value,
-                  setDanmuFontWeight
+                  setDanmuFontWeight,
                 );
               }}
             />
@@ -264,11 +274,11 @@ const DanmuSettingsPage = () => {
               min={4}
               max={20}
               step={1}
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuSpeed,
                   value,
-                  setDanmuSpeed
+                  setDanmuSpeed,
                 );
               }}
             />
@@ -281,11 +291,11 @@ const DanmuSettingsPage = () => {
               min={0}
               max={10}
               step={1}
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuStrokeWidth,
                   value,
-                  setDanmuStrokeWidth
+                  setDanmuStrokeWidth,
                 );
               }}
             />
@@ -299,11 +309,11 @@ const DanmuSettingsPage = () => {
               min={0}
               max={48}
               step={4}
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuTopMargin,
                   value,
-                  setDanmuTopMargin
+                  setDanmuTopMargin,
                 );
               }}
             />
@@ -317,11 +327,11 @@ const DanmuSettingsPage = () => {
               min={0}
               max={48}
               step={4}
-              onValueChange={async (value) => {
+              onValueChange={async value => {
                 await updateNumber(
                   LocalStorageService.kDanmuBottomMargin,
                   value,
-                  setDanmuBottomMargin
+                  setDanmuBottomMargin,
                 );
               }}
             />
@@ -332,125 +342,125 @@ const DanmuSettingsPage = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
-    marginBottom: 8,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  settingInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  settingLabel: {
-    fontSize: 16,
-    color: '#333',
-  },
-  divider: {
-    height: 1,
-    backgroundColor: '#f0f0f0',
-    marginHorizontal: 16,
-  },
-  actionItem: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  actionItemText: {
-    fontSize: 16,
-    color: '#333',
-  },
-  numberSetting: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-  },
-  numberSettingInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  numberSettingLabel: {
-    fontSize: 16,
-    color: '#333',
-    marginBottom: 4,
-  },
-  numberSettingSubtitle: {
-    fontSize: 12,
-    color: '#999',
-  },
-  numberSettingControls: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-  },
-  numberButton: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#fff',
-  },
-  numberButtonDisabled: {
-    opacity: 0.3,
-  },
-  numberValue: {
-    fontSize: 16,
-    color: '#333',
-    minWidth: 60,
-    textAlign: 'center',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    header: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      backgroundColor: colors.surface,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+    },
+    backButton: {
+      padding: 8,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: colors.text,
+    },
+    placeholder: {
+      width: 40,
+    },
+    content: {
+      flex: 1,
+    },
+    section: {
+      marginTop: 16,
+      paddingHorizontal: 16,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    card: {
+      backgroundColor: colors.settingsCard,
+      borderRadius: 8,
+      overflow: 'hidden',
+    },
+    settingItem: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+    },
+    settingInfo: {
+      flex: 1,
+      marginRight: 12,
+    },
+    settingLabel: {
+      fontSize: 16,
+      color: colors.text,
+    },
+    divider: {
+      height: 1,
+      backgroundColor: colors.surfaceLow,
+      marginHorizontal: 16,
+    },
+    actionItem: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+    },
+    actionItemText: {
+      fontSize: 16,
+      color: colors.text,
+    },
+    numberSetting: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingVertical: 16,
+      paddingHorizontal: 16,
+    },
+    numberSettingInfo: {
+      flex: 1,
+      marginRight: 12,
+    },
+    numberSettingLabel: {
+      fontSize: 16,
+      color: colors.text,
+      marginBottom: 4,
+    },
+    numberSettingSubtitle: {
+      fontSize: 12,
+      color: colors.disabled,
+    },
+    numberSettingControls: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 16,
+    },
+    numberButton: {
+      width: 32,
+      height: 32,
+      borderRadius: 16,
+      borderWidth: 1,
+      borderColor: colors.outline,
+      justifyContent: 'center',
+      alignItems: 'center',
+      backgroundColor: colors.surface,
+    },
+    numberButtonDisabled: {
+      opacity: 0.3,
+    },
+    numberValue: {
+      fontSize: 16,
+      color: colors.text,
+      minWidth: 60,
+      textAlign: 'center',
+    },
+  });
 
 export default DanmuSettingsPage;
-

@@ -1,8 +1,9 @@
+import { useThemeStyles, useAppTheme } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 // 观看记录页面
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   FlatList,
   TouchableOpacity,
@@ -11,6 +12,7 @@ import {
   Alert,
   Dimensions,
 } from 'react-native';
+import { Text } from '../../components/text';
 import { useNavigation } from '@react-navigation/native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import PageHeader from '../../components/PageHeader';
@@ -23,6 +25,9 @@ import { Utils } from '../../utils';
 import NetImage from '../../components/net-image';
 
 const HistoryPage = () => {
+  const styles = useThemeStyles(createStyles);
+  const { colors } = useAppTheme();
+
   const [historyList, setHistoryList] = useState<History[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -30,7 +35,10 @@ const HistoryPage = () => {
   const insets = useSafeAreaInsets();
   const db = DBService.getInstance();
 
-  const crossAxisCount = Math.max(1, Math.floor(Dimensions.get('window').width / 500));
+  const crossAxisCount = Math.max(
+    1,
+    Math.floor(Dimensions.get('window').width / 500),
+  );
 
   useEffect(() => {
     loadData();
@@ -50,10 +58,9 @@ const HistoryPage = () => {
   };
 
   const handleClean = async () => {
-    const result = await Utils.showAlertDialog(
-      '确定要清空观看记录吗?',
-      { title: '清空观看记录' }
-    );
+    const result = await Utils.showAlertDialog('确定要清空观看记录吗?', {
+      title: '清空观看记录',
+    });
     if (!result) return;
 
     await db.clearHistory();
@@ -85,7 +92,7 @@ const HistoryPage = () => {
 
   const renderItem = ({ item }: { item: History }) => {
     const site = Sites.allSites[item.siteId];
-    
+
     if (crossAxisCount > 1) {
       // 网格布局
       return (
@@ -93,10 +100,9 @@ const HistoryPage = () => {
           style={styles.gridItem}
           onPress={() => handleItemPress(item)}
           onLongPress={async () => {
-            const result = await Utils.showAlertDialog(
-              '确定要删除此记录吗?',
-              { title: '删除记录' }
-            );
+            const result = await Utils.showAlertDialog('确定要删除此记录吗?', {
+              title: '删除记录',
+            });
             if (result) {
               await handleRemoveItem(item);
             }
@@ -176,11 +182,8 @@ const HistoryPage = () => {
       <PageHeader
         title="观看记录"
         rightContent={
-          <TouchableOpacity
-            style={styles.cleanButton}
-            onPress={handleClean}
-          >
-            <Icon name="trash-2" size={20} color="#333" />
+          <TouchableOpacity style={styles.cleanButton} onPress={handleClean}>
+            <Icon name="trash-2" size={20} color={colors.text} />
             <Text style={styles.cleanButtonText}>清空</Text>
           </TouchableOpacity>
         }
@@ -188,7 +191,7 @@ const HistoryPage = () => {
 
       {loading && historyList.length === 0 ? (
         <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color="#3498db" />
+          <ActivityIndicator size="large" color={colors.primary} />
         </View>
       ) : historyList.length === 0 ? (
         <View style={styles.centerContainer}>
@@ -198,7 +201,7 @@ const HistoryPage = () => {
         <FlatList
           data={historyList}
           renderItem={renderItem}
-          keyExtractor={(item) => item.id}
+          keyExtractor={item => item.id}
           numColumns={crossAxisCount}
           contentContainerStyle={styles.list}
           refreshControl={
@@ -208,8 +211,8 @@ const HistoryPage = () => {
                 setRefreshing(true);
                 loadData();
               }}
-              colors={['#3498db']}
-              tintColor="#3498db"
+              colors={[colors.primary]}
+              tintColor={colors.primary}
             />
           }
         />
@@ -218,137 +221,138 @@ const HistoryPage = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-  header: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    backgroundColor: '#fff',
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  cleanButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 4,
-  },
-  cleanButtonText: {
-    fontSize: 16,
-    color: '#333',
-  },
-  list: {
-    padding: 12,
-  },
-  listRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-    backgroundColor: '#fff',
-  },
-  listItem: {
-    flex: 1,
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-    backgroundColor: '#fff',
-  },
-  listItemContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  listUserName: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#333',
-    marginBottom: 4,
-  },
-  listSubtitle: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-  },
-  siteInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flex: 1,
-  },
-  siteLogo: {
-    width: 20,
-    height: 20,
-    marginRight: 4,
-  },
-  siteName: {
-    fontSize: 12,
-    color: '#999',
-  },
-  time: {
-    fontSize: 12,
-    color: '#999',
-  },
-  gridItem: {
-    flex: 1,
-    alignItems: 'center',
-    padding: 12,
-    margin: 6,
-    backgroundColor: '#f8f8f8',
-    borderRadius: 8,
-  },
-  gridUserName: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#333',
-    marginTop: 8,
-    marginBottom: 4,
-  },
-  gridSiteInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 4,
-  },
-  gridSiteLogo: {
-    width: 16,
-    height: 16,
-    marginRight: 4,
-  },
-  gridSiteName: {
-    fontSize: 12,
-    color: '#999',
-  },
-  gridTime: {
-    fontSize: 12,
-    color: '#999',
-  },
-  deleteButton: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    width: 44,
-    height: 44,
-    marginRight: 8,
-    borderRadius: 22,
-    backgroundColor: '#fff1f0',
-  },
-  centerContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  emptyText: {
-    fontSize: 16,
-    color: '#999',
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.surface,
+    },
+    header: {
+      flexDirection: 'row',
+      justifyContent: 'space-between',
+      alignItems: 'center',
+      paddingHorizontal: 16,
+      paddingBottom: 12,
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+      backgroundColor: colors.surface,
+    },
+    headerTitle: {
+      fontSize: 18,
+      fontWeight: 'bold',
+      color: colors.text,
+    },
+    cleanButton: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    cleanButtonText: {
+      fontSize: 16,
+      color: colors.text,
+    },
+    list: {
+      padding: 12,
+    },
+    listRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      borderBottomWidth: 1,
+      borderBottomColor: colors.divider,
+      backgroundColor: colors.surface,
+    },
+    listItem: {
+      flex: 1,
+      flexDirection: 'row',
+      alignItems: 'center',
+      paddingVertical: 12,
+      paddingHorizontal: 16,
+      backgroundColor: colors.surface,
+    },
+    listItemContent: {
+      flex: 1,
+      marginLeft: 12,
+    },
+    listUserName: {
+      fontSize: 16,
+      fontWeight: '500',
+      color: colors.text,
+      marginBottom: 4,
+    },
+    listSubtitle: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'space-between',
+    },
+    siteInfo: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flex: 1,
+    },
+    siteLogo: {
+      width: 20,
+      height: 20,
+      marginRight: 4,
+    },
+    siteName: {
+      fontSize: 12,
+      color: colors.disabled,
+    },
+    time: {
+      fontSize: 12,
+      color: colors.disabled,
+    },
+    gridItem: {
+      flex: 1,
+      alignItems: 'center',
+      padding: 12,
+      margin: 6,
+      backgroundColor: '#f8f8f8',
+      borderRadius: 8,
+    },
+    gridUserName: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.text,
+      marginTop: 8,
+      marginBottom: 4,
+    },
+    gridSiteInfo: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      marginBottom: 4,
+    },
+    gridSiteLogo: {
+      width: 16,
+      height: 16,
+      marginRight: 4,
+    },
+    gridSiteName: {
+      fontSize: 12,
+      color: colors.disabled,
+    },
+    gridTime: {
+      fontSize: 12,
+      color: colors.disabled,
+    },
+    deleteButton: {
+      justifyContent: 'center',
+      alignItems: 'center',
+      width: 44,
+      height: 44,
+      marginRight: 8,
+      borderRadius: 22,
+      backgroundColor: '#fff1f0',
+    },
+    centerContainer: {
+      flex: 1,
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+    emptyText: {
+      fontSize: 16,
+      color: colors.disabled,
+    },
+  });
 
 export default HistoryPage;

@@ -1,224 +1,311 @@
-// 关注设置页面
-import React, { useState, useEffect } from 'react';
-import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TouchableOpacity,
-  Switch,
-  TextInput,
-  Alert,
-} from 'react-native';
-import { useNavigation } from '@react-navigation/native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Icon from 'react-native-vector-icons/Feather';
+import React, { useEffect, useState } from 'react';
+import { ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native';
+import { Text } from '../../components/text';
+import { ThemeSwitch, ThemeTextInput } from '../../components/theme-controls';
 import PageHeader from '../../components/PageHeader';
+import InTreeDialog from '../../components/in-tree-dialog';
+import DurationPicker, {
+  formatExitDuration,
+} from '../../components/duration-picker';
+import { useThemeStyles } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 import { LocalStorageService } from '../../services/LocalStorageService';
 import { FollowService } from '../../services/FollowService';
+import { readLogicalCpuCount } from '../../services/logicalCpuCount';
 
-const FollowSettingsPage = () => {
-  const navigation = useNavigation();
-  const insets = useSafeAreaInsets();
+/** Matches the source settings, including concurrency when automatic refresh is disabled. */
+export default function FollowSettingsPage() {
+  const styles = useThemeStyles(createStyles);
   const storage = LocalStorageService.getInstance();
-  const followService = FollowService.getInstance();
-
-  const [autoUpdateEnable, setAutoUpdateEnable] = useState(true);
-  const [updateDuration, setUpdateDuration] = useState(10);
-  const [threadCount, setThreadCount] = useState(4);
-
+  const follow = FollowService.getInstance();
+  const [enabled, setEnabled] = useState(false);
+  const [minutes, setMinutes] = useState(10);
+  const [threads, setThreads] = useState(4);
+  const [busy, setBusy] = useState(false);
+  const [timeDialog, setTimeDialog] = useState(false);
+  const [concurrencyDialog, setConcurrencyDialog] = useState(false);
+  const [cores, setCores] = useState<number>();
+  const [custom, setCustom] = useState('');
+  const [error, setError] = useState('');
   useEffect(() => {
-    loadSettings();
-  }, []);
-
-  const loadSettings = async () => {
-    setAutoUpdateEnable(
-      await storage.getValue(
-        LocalStorageService.kAutoUpdateFollowEnable,
-        true
-      )
-    );
-    setUpdateDuration(
-      await storage.getValue(LocalStorageService.kUpdateFollowDuration, 10)
-    );
-    setThreadCount(
-      await storage.getValue(
-        LocalStorageService.kUpdateFollowThreadCount,
-        4
-      )
-    );
+    let active = true;
+    void Promise.all([
+      storage.getValue(LocalStorageService.kAutoUpdateFollowEnable, false),
+      storage.getValue(LocalStorageService.kUpdateFollowDuration, 10),
+      storage.getValue(LocalStorageService.kUpdateFollowThreadCount, 4),
+    ])
+      .then(([e, m, t]) => {
+        if (!active) return;
+        setEnabled(e);
+        setMinutes(m);
+        setThreads(t);
+      })
+      .catch(() => {
+        if (active) setError('读取设置失败，请重试');
+      });
+    return () => {
+      active = false;
+    };
+  }, [storage]);
+  useEffect(() => {
+    if (!concurrencyDialog) return;
+    let active = true;
+    void readLogicalCpuCount()
+      .then(value => {
+        if (active) setCores(value);
+      })
+      .catch(reason => {
+        if (active)
+          setError(
+            reason instanceof Error ? reason.message : 'CPU 核心数读取失败',
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, [concurrencyDialog]);
+  const auto = cores
+    ? Math.max(4, Math.min(20, Math.round(cores * 2.5)))
+    : undefined;
+  const save = async (
+    key: string,
+    value: number | boolean,
+    commit: () => void,
+  ) => {
+    if (busy) return false;
+    setBusy(true);
+    setError('');
+    try {
+      await storage.setValue(key, value);
+      await follow.initTimer();
+      commit();
+      return true;
+    } catch {
+      setError('保存失败，请重试');
+      return false;
+    } finally {
+      setBusy(false);
+    }
   };
-
-  const handleUpdateDurationChange = async (value: string) => {
-    const num = parseInt(value) || 10;
-    if (num < 1 || num > 60) {
-      Alert.alert('提示', '更新间隔必须在 1-60 分钟之间');
+  const setConcurrency = async (value: number) => {
+    if (value === 0 && !cores) {
+      setError('CPU 核心数读取后可选择自动，或选择手动并发数');
       return;
     }
-    setUpdateDuration(num);
-    await storage.setValue(LocalStorageService.kUpdateFollowDuration, num);
-    followService.initTimer();
+    await save(LocalStorageService.kUpdateFollowThreadCount, value, () => {
+      setThreads(value);
+      setConcurrencyDialog(false);
+    });
   };
-
-  const handleThreadCountChange = async (value: string) => {
-    const num = parseInt(value) || 4;
-    if (num < 1 || num > 10) {
-      Alert.alert('提示', '线程数必须在 1-10 之间');
+  const submitCustom = async () => {
+    if (!/^\d{1,2}$/.test(custom) || Number(custom) > 20) {
+      setError('请输入 0–20 之间的整数');
       return;
     }
-    setThreadCount(num);
-    await storage.setValue(
-      LocalStorageService.kUpdateFollowThreadCount,
-      num
-    );
+    await setConcurrency(Number(custom));
   };
-
   return (
     <View style={styles.container}>
       <PageHeader title="关注设置" />
-
-      <ScrollView style={styles.content}>
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>自动更新</Text>
-          <View style={styles.card}>
-            <View style={styles.settingItem}>
-              <View style={styles.settingInfo}>
-                <Text style={styles.settingLabel}>自动更新关注状态</Text>
-                <Text style={styles.settingDesc}>
-                  定期检查关注用户的直播状态
-                </Text>
-              </View>
-              <Switch
-                value={autoUpdateEnable}
-                onValueChange={async (value) => {
-                  setAutoUpdateEnable(value);
-                  await storage.setValue(
-                    LocalStorageService.kAutoUpdateFollowEnable,
-                    value
-                  );
-                  followService.initTimer();
-                }}
-              />
-            </View>
-
-            {autoUpdateEnable && (
-              <>
-                <View style={styles.settingItem}>
-                  <View style={styles.settingInfo}>
-                    <Text style={styles.settingLabel}>更新间隔（分钟）</Text>
-                    <Text style={styles.settingDesc}>
-                      自动检查直播状态的间隔时间
-                    </Text>
-                  </View>
-                  <TextInput
-                    style={styles.numberInput}
-                    value={updateDuration.toString()}
-                    onChangeText={handleUpdateDurationChange}
-                    keyboardType="numeric"
-                    selectTextOnFocus
-                  />
-                </View>
-
-                <View style={styles.settingItem}>
-                  <View style={styles.settingInfo}>
-                    <Text style={styles.settingLabel}>更新线程数</Text>
-                    <Text style={styles.settingDesc}>
-                      同时检查的关注用户数量（1-10）
-                    </Text>
-                  </View>
-                  <TextInput
-                    style={styles.numberInput}
-                    value={threadCount.toString()}
-                    onChangeText={handleThreadCountChange}
-                    keyboardType="numeric"
-                    selectTextOnFocus
-                  />
-                </View>
-              </>
-            )}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.card}>
+          <View style={styles.row}>
+            <Text style={[styles.label, { flex: 1 }]}>
+              自动更新关注直播状态
+            </Text>
+            <ThemeSwitch
+              accessibilityLabel="自动更新关注直播状态"
+              value={enabled}
+              disabled={busy}
+              onValueChange={(value: boolean) => {
+                void save(
+                  LocalStorageService.kAutoUpdateFollowEnable,
+                  value,
+                  () => setEnabled(value),
+                );
+              }}
+            />
           </View>
+          {enabled && (
+            <>
+              <View style={styles.divider} />
+              <TouchableOpacity
+                accessibilityRole="button"
+                style={styles.row}
+                disabled={busy}
+                onPress={() => {
+                  setError('');
+                  setTimeDialog(true);
+                }}
+              >
+                <Text style={styles.label}>自动更新间隔</Text>
+                <Text style={styles.value}>{formatExitDuration(minutes)}</Text>
+                <Text style={styles.chevron}>›</Text>
+              </TouchableOpacity>
+            </>
+          )}
+          <View style={styles.divider} />
+          <TouchableOpacity
+            accessibilityRole="button"
+            style={styles.row}
+            disabled={busy}
+            onPress={() => {
+              setCustom('');
+              setError('');
+              setConcurrencyDialog(true);
+            }}
+          >
+            <View style={styles.info}>
+              <Text style={styles.label}>更新并发数</Text>
+              <Text style={styles.subtitle}>
+                0 = 自动根据 CPU 核心数优化（推荐），或手动设置 1-20
+              </Text>
+            </View>
+            <Text style={styles.value}>
+              {threads === 0 ? '自动 (根据 CPU 核心数)' : String(threads)}
+            </Text>
+            <Text style={styles.chevron}>›</Text>
+          </TouchableOpacity>
         </View>
+        {!!error && !concurrencyDialog && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        )}
       </ScrollView>
+      <DurationPicker
+        visible={timeDialog}
+        title="输入时间"
+        fieldLabel="更新间隔"
+        minutes={minutes}
+        onCancel={() => {
+          if (!busy) setTimeDialog(false);
+        }}
+        onSave={async value => {
+          const saved = await save(
+            LocalStorageService.kUpdateFollowDuration,
+            value,
+            () => {
+              setMinutes(value);
+              setTimeDialog(false);
+            },
+          );
+          if (!saved) throw new Error('保存失败');
+        }}
+      />
+      <InTreeDialog
+        visible={concurrencyDialog}
+        title="设置更新并发数"
+        onRequestClose={() => {
+          if (!busy) setConcurrencyDialog(false);
+        }}
+        actions={[
+          {
+            label: '取消',
+            onPress: () => {
+              if (!busy) setConcurrencyDialog(false);
+            },
+          },
+        ]}
+      >
+        <Text style={styles.subtitle}>CPU 核心数: {cores ?? '读取中…'}</Text>
+        <Text style={styles.subtitle}>自动推荐值: {auto ?? '读取中…'}</Text>
+        <Text style={styles.choose}>选择并发数：</Text>
+        <View style={styles.choices}>
+          {[0, 4, 8, 12, 16, 20].map(value => (
+            <TouchableOpacity
+              key={value}
+              accessibilityRole="radio"
+              accessibilityState={{
+                checked: threads === value,
+                disabled: busy || (value === 0 && !cores),
+              }}
+              style={[styles.chip, threads === value && styles.selectedChip]}
+              disabled={busy || (value === 0 && !cores)}
+              onPress={() => {
+                void setConcurrency(value);
+              }}
+            >
+              <Text style={styles.chipText}>
+                {value === 0 ? `自动 (${auto ?? '…'})` : String(value)}
+              </Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+        <Text style={styles.choose}>自定义 (1-20)</Text>
+        <ThemeTextInput
+          accessibilityLabel="自定义并发数"
+          value={custom}
+          onChangeText={setCustom}
+          keyboardType="numbers-and-punctuation"
+          returnKeyType="done"
+          maxLength={2}
+          editable={!busy}
+          placeholder="输入 1-20 之间的数字"
+          style={styles.input}
+          onSubmitEditing={() => {
+            void submitCustom();
+          }}
+        />
+        {!!error && (
+          <Text accessibilityRole="alert" style={styles.error}>
+            {error}
+          </Text>
+        )}
+      </InTreeDialog>
     </View>
   );
-};
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 16,
-    paddingBottom: 12,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  backButton: {
-    padding: 8,
-  },
-  headerTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#333',
-  },
-  placeholder: {
-    width: 40,
-  },
-  content: {
-    flex: 1,
-  },
-  section: {
-    marginTop: 16,
-    paddingHorizontal: 16,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
-    marginBottom: 8,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    overflow: 'hidden',
-  },
-  settingItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 16,
-    paddingHorizontal: 16,
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  settingInfo: {
-    flex: 1,
-    marginRight: 12,
-  },
-  settingLabel: {
-    fontSize: 16,
-    color: '#333',
-    marginBottom: 4,
-  },
-  settingDesc: {
-    fontSize: 12,
-    color: '#999',
-  },
-  numberInput: {
-    width: 80,
-    height: 40,
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    paddingHorizontal: 12,
-    textAlign: 'center',
-    fontSize: 16,
-  },
-});
-
-export default FollowSettingsPage;
-
+}
+const createStyles = (c: ThemeColors) =>
+  StyleSheet.create({
+    container: { flex: 1, backgroundColor: c.background },
+    content: { padding: 12 },
+    card: {
+      backgroundColor: c.settingsCard,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: 'rgba(158,158,158,0.098)',
+      overflow: 'hidden',
+    },
+    row: {
+      minHeight: 56,
+      paddingLeft: 16,
+      paddingRight: 8,
+      flexDirection: 'row',
+      alignItems: 'center',
+      gap: 4,
+    },
+    label: { fontSize: 16, color: c.text },
+    info: { flex: 1, paddingVertical: 12 },
+    value: {
+      marginLeft: 'auto',
+      fontSize: 14,
+      color: c.textSecondary,
+      flexShrink: 1,
+    },
+    subtitle: { fontSize: 12, color: c.textSecondary },
+    chevron: { fontSize: 24, color: c.textSecondary, marginLeft: 4 },
+    divider: { height: 1, backgroundColor: c.divider, marginHorizontal: 12 },
+    choose: { fontSize: 14, color: c.text, marginTop: 16, marginBottom: 8 },
+    choices: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+    chip: {
+      minHeight: 32,
+      borderRadius: 8,
+      borderWidth: 1,
+      borderColor: c.outline,
+      paddingHorizontal: 12,
+      justifyContent: 'center',
+    },
+    selectedChip: { backgroundColor: c.primaryContainer },
+    chipText: { fontSize: 14, color: c.text },
+    input: {
+      minHeight: 56,
+      borderWidth: 1,
+      borderColor: c.outline,
+      borderRadius: 4,
+      padding: 12,
+      color: c.text,
+      fontSize: 16,
+    },
+    error: { fontSize: 14, color: c.error, marginTop: 12 },
+  });

@@ -2,6 +2,12 @@
 import { LocalStorageService } from './LocalStorageService';
 import { FollowUser, FollowUserTag } from '../models/FollowUser';
 import { History } from '../models/History';
+import { appDataStore } from './storageNative';
+
+export interface FollowData {
+  follows: FollowUser[];
+  tags: FollowUserTag[];
+}
 
 export class DBService {
   private static instance: DBService;
@@ -23,7 +29,10 @@ export class DBService {
 
   // 关注用户相关
   async getFollowList(): Promise<FollowUser[]> {
-    const list = await this.storage.getValue<FollowUser[]>(this.followListKey, []);
+    const list = await this.storage.getValue<FollowUser[]>(
+      this.followListKey,
+      [],
+    );
     return Array.isArray(list) ? list : [];
   }
 
@@ -51,7 +60,10 @@ export class DBService {
 
   // 关注标签相关
   async getFollowTagList(): Promise<FollowUserTag[]> {
-    const list = await this.storage.getValue<FollowUserTag[]>(this.followTagListKey, []);
+    const list = await this.storage.getValue<FollowUserTag[]>(
+      this.followTagListKey,
+      [],
+    );
     return Array.isArray(list) ? list : [];
   }
 
@@ -61,7 +73,7 @@ export class DBService {
     if (existing) {
       return existing;
     }
-    
+
     const newTag: FollowUserTag = {
       id: `tag_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
       tag: tagName,
@@ -95,9 +107,35 @@ export class DBService {
     await this.storage.setValue(this.followTagListKey, tags);
   }
 
+  /** Membership and tag metadata share one persisted snapshot. */
+  async updateFollowData(
+    transform: (data: FollowData) => FollowData,
+  ): Promise<FollowData> {
+    let next!: FollowData;
+    await appDataStore.updateValues(values => {
+      next = transform({
+        follows: Array.isArray(values[this.followListKey])
+          ? (values[this.followListKey] as FollowUser[])
+          : [],
+        tags: Array.isArray(values[this.followTagListKey])
+          ? (values[this.followTagListKey] as FollowUserTag[])
+          : [],
+      });
+      return {
+        ...values,
+        [this.followListKey]: next.follows,
+        [this.followTagListKey]: next.tags,
+      };
+    });
+    return next;
+  }
+
   // 历史记录相关
   async getHistoryList(): Promise<History[]> {
-    const list = await this.storage.getValue<History[]>(this.historyListKey, []);
+    const list = await this.storage.getValue<History[]>(
+      this.historyListKey,
+      [],
+    );
     return Array.isArray(list) ? list : [];
   }
 
@@ -115,7 +153,10 @@ export class DBService {
       list.push(history);
     }
     // 按更新时间倒序排列
-    list.sort((a, b) => new Date(b.updateTime).getTime() - new Date(a.updateTime).getTime());
+    list.sort(
+      (a, b) =>
+        new Date(b.updateTime).getTime() - new Date(a.updateTime).getTime(),
+    );
     await this.storage.setValue(this.historyListKey, list);
   }
 
@@ -129,4 +170,3 @@ export class DBService {
     await this.storage.setValue(this.historyListKey, []);
   }
 }
-

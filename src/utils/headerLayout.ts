@@ -10,44 +10,33 @@ export interface CapsuleRect {
 export const DEFAULT_TOUCH_HEIGHT = 44;
 export const DEFAULT_CAPSULE_GAP = 10;
 
-function finite(value: unknown): number {
-  const parsed = Number(value);
-  return Number.isFinite(parsed) ? parsed : 0;
-}
-
+/** SDK 返回窗口逻辑点；不根据尺寸猜测物理像素，也不从胶囊推断窗口大小。 */
 export function normalizeCapsuleRect(
   rawRect: any,
   viewport: { width: number; height: number },
-  pixelRatio: number,
+  _pixelRatio = 1,
 ): CapsuleRect | null {
   if (!rawRect || viewport.width <= 0 || viewport.height <= 0) return null;
-  let left = finite(rawRect.left);
-  let top = finite(rawRect.top);
-  let width = finite(rawRect.width);
-  let height = finite(rawRect.height);
-  let right = finite(rawRect.right) || left + width;
-  let bottom = finite(rawRect.bottom) || top + height;
-  if (width <= 0) width = right - left;
-  if (height <= 0) height = bottom - top;
-  if (left < 0 || top < 0 || width <= 0 || height <= 0) return null;
-
-  const ratio = pixelRatio > 1 ? pixelRatio : 1;
-  const exceedsLogicalViewport =
-    right > viewport.width + 1 ||
-    bottom > viewport.height + 1 ||
-    width > Math.min(160, viewport.width * 0.45);
-  const physicalRectFits =
-    right / ratio <= viewport.width + 1 && bottom / ratio <= viewport.height + 1;
-  if (exceedsLogicalViewport && physicalRectFits) {
-    left /= ratio;
-    top /= ratio;
-    right /= ratio;
-    bottom /= ratio;
-    width /= ratio;
-    height /= ratio;
-  }
-
-  if (right <= left || bottom <= top || left >= viewport.width) return null;
+  const { left, top } = rawRect;
+  const width = rawRect.width ?? rawRect.right - left;
+  const height = rawRect.height ?? rawRect.bottom - top;
+  if (
+    ![left, top, width, height].every(
+      value => typeof value === 'number' && Number.isFinite(value),
+    )
+  )
+    return null;
+  const right = left + width;
+  const bottom = top + height;
+  if (
+    left < 0 ||
+    top < 0 ||
+    width <= 0 ||
+    height <= 0 ||
+    left >= viewport.width ||
+    top >= viewport.height
+  )
+    return null;
   return { left, top, right, bottom, width, height };
 }
 

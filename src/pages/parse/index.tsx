@@ -1,23 +1,27 @@
+import { ThemeTextInput as TextInput } from '../../components/theme-controls';
+import { useThemeStyles } from '../../app/theme';
+import { ThemeColors } from '../../app/themeColors';
 // 链接解析页面
 import React, { useState } from 'react';
 import {
   View,
-  Text,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
-  TextInput,
   Alert,
   Modal,
 } from 'react-native';
+import { Text } from '../../components/text';
 import { useNavigation } from '@react-navigation/native';
 import Icon from 'react-native-vector-icons/Feather';
 import PageHeader from '../../components/PageHeader';
 import { Sites } from '../../app/sites';
 import { Constants } from '../../app/constants';
-import axios from 'axios';
+import axios from '../../services/httpClient';
 
 const ParsePage = () => {
+  const styles = useThemeStyles(createStyles);
+
   const navigation = useNavigation();
 
   const [roomUrl, setRoomUrl] = useState('');
@@ -44,7 +48,7 @@ const ParsePage = () => {
         try {
           const response = await axios.head(match[0], {
             maxRedirects: 0,
-            validateStatus: (status) => status < 400,
+            validateStatus: status => status < 400,
           });
           const location = response.headers.location || match[0];
           return parseUrl(location);
@@ -83,7 +87,7 @@ const ParsePage = () => {
         try {
           const response = await axios.head(match[0], {
             maxRedirects: 0,
-            validateStatus: (status) => status < 400,
+            validateStatus: status => status < 400,
           });
           const location = response.headers.location || match[0];
           return parseUrl(location);
@@ -154,7 +158,10 @@ const ParsePage = () => {
       // 默认选择第一个清晰度
       const selectedQuality = qualities[0];
       try {
-        const playUrls = await site.liveSite.getPlayUrls(detail, selectedQuality);
+        const playUrls = await site.liveSite.getPlayUrls(
+          detail,
+          selectedQuality,
+        );
         if (playUrls && playUrls.urls && playUrls.urls.length > 0) {
           const urlText = playUrls.urls.join('\n');
           // 显示播放地址
@@ -172,7 +179,7 @@ const ParsePage = () => {
               },
               { text: '确定' },
             ],
-            { cancelable: true }
+            { cancelable: true },
           );
         } else {
           Alert.alert('错误', '获取播放地址失败');
@@ -260,68 +267,68 @@ const ParsePage = () => {
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f5f5f5',
-  },
-  content: {
-    flex: 1,
-    padding: 16,
-  },
-  section: {
-    marginBottom: 24,
-  },
-  sectionTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
-    marginBottom: 8,
-  },
-  card: {
-    backgroundColor: '#fff',
-    borderRadius: 8,
-    padding: 16,
-  },
-  input: {
-    borderWidth: 1,
-    borderColor: '#ddd',
-    borderRadius: 8,
-    padding: 12,
-    fontSize: 14,
-    minHeight: 80,
-    marginBottom: 12,
-    backgroundColor: '#f9f9f9',
-  },
-  button: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: '#3498db',
-    paddingVertical: 12,
-    borderRadius: 8,
-    gap: 8,
-  },
-  buttonDisabled: {
-    opacity: 0.5,
-  },
-  buttonText: {
-    color: '#fff',
-    fontSize: 16,
-    fontWeight: '500',
-  },
-  helpTitle: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: '#666',
-    marginBottom: 8,
-  },
-  helpText: {
-    fontSize: 12,
-    color: '#999',
-    lineHeight: 20,
-  },
-});
+const createStyles = (colors: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flex: 1,
+      backgroundColor: colors.background,
+    },
+    content: {
+      flex: 1,
+      padding: 16,
+    },
+    section: {
+      marginBottom: 24,
+    },
+    sectionTitle: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    card: {
+      backgroundColor: colors.surface,
+      borderRadius: 8,
+      padding: 16,
+    },
+    input: {
+      borderWidth: 1,
+      borderColor: colors.outline,
+      borderRadius: 8,
+      padding: 12,
+      fontSize: 14,
+      minHeight: 80,
+      marginBottom: 12,
+      backgroundColor: colors.surfaceLow,
+    },
+    button: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      justifyContent: 'center',
+      backgroundColor: colors.primary,
+      paddingVertical: 12,
+      borderRadius: 8,
+      gap: 8,
+    },
+    buttonDisabled: {
+      opacity: 0.5,
+    },
+    buttonText: {
+      color: colors.onPrimary,
+      fontSize: 16,
+      fontWeight: '500',
+    },
+    helpTitle: {
+      fontSize: 14,
+      fontWeight: '500',
+      color: colors.textSecondary,
+      marginBottom: 8,
+    },
+    helpText: {
+      fontSize: 12,
+      color: colors.disabled,
+      lineHeight: 20,
+    },
+  });
 
 export default ParsePage;
-

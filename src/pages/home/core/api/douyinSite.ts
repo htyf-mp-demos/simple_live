@@ -1,6 +1,10 @@
-import axios from 'axios';
-import jssdk from '@htyf-mp/js-sdk';
+import axios from '../../../../services/httpClient';
+import { browserScriptClient } from '../../../../services/BrowserScript';
 import { asT } from '../common/convertHelper';
+import { LiveCategory, LiveSubCategory } from '../model/liveCategory';
+import { LiveRoomDetail } from '../model/liveRoomDetail';
+import { LivePlayQuality } from '../model/livePlayQuality';
+
 import { Alert } from 'react-native';
 import { getDouyinMsStub } from '../danmaku/douyinProto';
 
@@ -19,9 +23,37 @@ let kDefaultCookie = {
   value: '',
 };
 
+// Native puppeteer resolves { error, data }; older SDKs returned the string directly.
+// Keep this bridge boundary typed so an envelope never becomes an iOS HTTP/WS header.
+function browserString(result: unknown, field: 'cookie' | 'signature'): string {
+  if (typeof result === 'string') return result;
+  if (!result || typeof result !== 'object') return '';
+  const value = result as Record<string, unknown>;
+  if (value.error) {
+    throw new Error(
+      field === 'cookie' ? '抖音 Cookie 获取失败' : '抖音签名组件执行失败',
+    );
+  }
+  const direct =
+    value[field] ?? (field === 'signature' ? value['X-Bogus'] : undefined);
+  if (typeof direct === 'string') return direct;
+  return browserString(value.data, field);
+}
+
 export class DouyinSite {
   id = 'douyin';
   name = '抖音直播';
+  cookie = '';
+  setUserCookie(cookie: string) {
+    this.cookie = cookie;
+    delete headers.cookie;
+  }
+
+  private getCookie() {
+    return this.cookie
+      ? Promise.resolve(this.cookie)
+      : DouyinSite.getDouyinDefaultCookie();
+  }
 
   // 签名函数（用于弹幕连接）
   private getSignatureFunction:
@@ -49,7 +81,7 @@ export class DouyinSite {
       return await this.getSignatureFunction(roomId, uniqueId);
     }
     const msStub = getDouyinMsStub(roomId, uniqueId);
-    const result = await jssdk.puppeteer({
+    const result = await browserScriptClient.execute({
       url: 'https://live.douyin.com/',
       jscode: `function(callback) {
         var attempts = 0;
@@ -76,14 +108,8 @@ export class DouyinSite {
       }`,
       wait: 0,
     });
-    const signature =
-      result?.signature ||
-      result?.['X-Bogus'] ||
-      result?.data?.signature ||
-      result?.data?.['X-Bogus'] ||
-      result?.data ||
-      result;
-    if (typeof signature !== 'string' || signature.length === 0) {
+    const signature = browserString(result, 'signature');
+    if (signature.length === 0) {
       throw new Error('获取抖音弹幕签名失败');
     }
     return signature;
@@ -94,7 +120,7 @@ export class DouyinSite {
       return kDefaultCookie.value;
     }
     try {
-      const resp = await jssdk.puppeteer({
+      const resp = await browserScriptClient.execute({
         url: 'https://live.douyin.com/categorynew/1024BBA',
         jscode: `function(callback) {
         const cookie = document.cookie;
@@ -102,21 +128,26 @@ export class DouyinSite {
       }`,
         wait: 0,
       });
-      const cookie = resp?.cookie || resp || '';
-      kDefaultCookie = {
-        expires: Date.now() + 1000 * 60 * 60 * 3,
-        value: cookie,
-      };
+      const cookie = browserString(resp, 'cookie');
+      if (cookie) {
+        kDefaultCookie = {
+          expires: Date.now() + 1000 * 60 * 60 * 3,
+          value: cookie,
+        };
+      }
       return cookie;
     } catch (error) {
-      console.warn('getDouyinDefaultCookie failed:', error);
+      console.warn(
+        'getDouyinDefaultCookie failed:',
+        error instanceof Error ? error.message : '请求失败',
+      );
       return '';
     }
   }
 
   async getRequestHeaders() {
     try {
-      const cookie = await DouyinSite.getDouyinDefaultCookie();
+      const cookie = await this.getCookie();
       if (cookie) {
         headers.cookie = cookie;
       }
@@ -142,7 +173,10 @@ export class DouyinSite {
       }
       return headers;
     } catch (error) {
-      console.error('getRequestHeaders error:', error);
+      console.error(
+        'getRequestHeaders error:',
+        error instanceof Error ? error.message : '请求失败',
+      );
       return headers;
     }
   }
@@ -162,7 +196,6 @@ export class DouyinSite {
         .replace(/\\+/g, '\\')
         .replace(/]\\n$/, '');
       const renderDataJson = JSON.parse(renderData);
-      console.error('renderDataJson', renderDataJson);
       // 组装 categories
       function flatCategories(
         list: any[],
@@ -199,12 +232,15 @@ export class DouyinSite {
       );
       return categories;
     } catch (error) {
-      console.error('error', error);
+      console.error(
+        'Douyin request failed:',
+        error instanceof Error ? error.message : '请求失败',
+      );
       return [];
     }
   }
 
-  async getCategoryRooms(category, page = 1) {
+  async getCategoryRooms(category: LiveSubCategory, page = 1) {
     try {
       const ids = category.id.split(',');
       const partitionId = ids[0];
@@ -254,7 +290,6 @@ export class DouyinSite {
 
       if (resp.status === 404) {
         console.error('Douyin API returned 404, URL:', requestUrl);
-        console.error('Response data:', resp.data);
         // 如果 abogus URL 返回 404，尝试使用原始 URL（可能会失败，但至少尝试）
         if (requestUrl !== uri) {
           console.log('Retrying with original URL:', uri);
@@ -269,7 +304,7 @@ export class DouyinSite {
           } catch (retryError: any) {
             console.error(
               'Retry with original URL also failed:',
-              retryError?.message || retryError,
+              retryError?.message || '请求失败',
             );
           }
         }
@@ -280,10 +315,12 @@ export class DouyinSite {
 
       return this._parseRoomListResponse(resp.data);
     } catch (error: any) {
-      console.error('Douyin getCategoryRooms error:', error?.message || error);
+      console.error(
+        'Douyin getCategoryRooms error:',
+        error?.message || '请求失败',
+      );
       if (error?.response) {
         console.error('Response status:', error.response.status);
-        console.error('Response data:', error.response.data);
       }
       return { hasMore: false, items: [] };
     }
@@ -335,7 +372,6 @@ export class DouyinSite {
 
       if (resp.status === 404) {
         console.error('Douyin API returned 404, URL:', requestUrl);
-        console.error('Response data:', resp.data);
         // 如果 abogus URL 返回 404，尝试使用原始 URL（可能会失败，但至少尝试）
         if (requestUrl !== uri) {
           console.log('Retrying with original URL:', uri);
@@ -350,7 +386,7 @@ export class DouyinSite {
           } catch (retryError: any) {
             console.error(
               'Retry with original URL also failed:',
-              retryError?.message || retryError,
+              retryError?.message || '请求失败',
             );
           }
         }
@@ -361,23 +397,25 @@ export class DouyinSite {
 
       return this._parseRoomListResponse(resp.data);
     } catch (error: any) {
-      console.error('Douyin getRecommendRooms error:', error?.message || error);
+      console.error(
+        'Douyin getRecommendRooms error:',
+        error?.message || '请求失败',
+      );
       if (error?.response) {
         console.error('Response status:', error.response.status);
-        console.error('Response data:', error.response.data);
       }
       return { hasMore: false, items: [] };
     }
   }
 
-  async getRoomDetail(roomId) {
+  async getRoomDetail(roomId: string) {
     if (roomId.length <= 16) {
       return await this.getRoomDetailByWebRid(roomId);
     }
     return await this.getRoomDetailByRoomId(roomId);
   }
 
-  async getRoomDetailByRoomId(roomId) {
+  async getRoomDetailByRoomId(roomId: string) {
     const roomData = await this._getRoomDataByRoomId(roomId);
     const webRid = roomData.data.room.owner.web_rid.toString();
     const userUniqueId = this.generateRandomNumber(12).toString();
@@ -416,7 +454,7 @@ export class DouyinSite {
     } catch (e: any) {
       console.warn(
         '_getRoomDetailByWebRidApi failed, trying HTML method:',
-        e?.message || e,
+        e?.message || '请求失败',
       );
       // API 方法失败，回退到 HTML 解析方法
       return await this._getRoomDetailByWebRidHtml(webRid);
@@ -476,7 +514,7 @@ export class DouyinSite {
     } catch (error: any) {
       console.error(
         '_getRoomDetailByWebRidApi error:',
-        error?.message || error,
+        error?.message || '请求失败',
       );
       throw error; // 重新抛出错误，让调用者处理
     }
@@ -530,7 +568,7 @@ export class DouyinSite {
     } catch (error: any) {
       console.error(
         '_getRoomDetailByWebRidHtml error:',
-        error?.message || error,
+        error?.message || '请求失败',
       );
       throw error;
     }
@@ -539,7 +577,7 @@ export class DouyinSite {
   async _getRoomDataByHtml(webRid: string) {
     try {
       // 先尝试使用默认 Cookie
-      let dyCookie = await DouyinSite.getDouyinDefaultCookie();
+      let dyCookie = await this.getCookie();
 
       // 如果默认 Cookie 不可用，尝试通过 HEAD 请求获取
       if (!dyCookie) {
@@ -661,7 +699,7 @@ export class DouyinSite {
           `请求失败: ${error.response.status} ${error.response.statusText}`,
         );
       }
-      console.error('_getRoomDataByHtml error:', error?.message || error);
+      console.error('_getRoomDataByHtml error:', error?.message || '请求失败');
       throw error;
     }
   }
@@ -669,7 +707,7 @@ export class DouyinSite {
   async _getWebCookie(webRid: string): Promise<string> {
     try {
       // 先尝试使用默认 Cookie
-      const defaultCookie = await DouyinSite.getDouyinDefaultCookie();
+      const defaultCookie = await this.getCookie();
       if (defaultCookie) {
         return defaultCookie;
       }
@@ -708,7 +746,7 @@ export class DouyinSite {
       // 如果都没有，返回空字符串（让请求继续尝试）
       return '';
     } catch (error: any) {
-      console.warn('_getWebCookie error:', error?.message || error);
+      console.warn('_getWebCookie error:', error?.message || '请求失败');
       // 即使出错也返回空字符串，让请求继续尝试
       return '';
     }
@@ -762,7 +800,7 @@ export class DouyinSite {
     return resp.data.data;
   }
 
-  async _getRoomDataByRoomId(roomId) {
+  async _getRoomDataByRoomId(roomId: string) {
     const resp = await axios.get(
       'https://webcast.amemv.com/webcast/room/reflow/info/',
       {
@@ -847,12 +885,12 @@ export class DouyinSite {
       qualities.sort((a, b) => b.sort - a.sort);
       return qualities;
     } catch (error: any) {
-      console.error('getPlayQualities error:', error?.message || error);
+      console.error('getPlayQualities error:', error?.message || '请求失败');
       return [];
     }
   }
 
-  async getPlayUrls(detail, quality) {
+  async getPlayUrls(detail: LiveRoomDetail, quality: LivePlayQuality) {
     return { urls: quality.data };
   }
 
@@ -906,31 +944,33 @@ export class DouyinSite {
 
       // 获取 Cookie（与 Flutter 完全一致的方式）
       // Flutter: var headResp = await HttpClient.instance.head('https://live.douyin.com', header: headers);
-      let dyCookie = '';
+      let dyCookie = this.cookie;
       try {
-        const headResp = await axios.head('https://live.douyin.com', {
-          headers,
-          timeout: 10000,
-          validateStatus: status => status < 500,
-        });
+        if (!dyCookie) {
+          const headResp = await axios.head('https://live.douyin.com', {
+            headers,
+            timeout: 10000,
+            validateStatus: status => status < 500,
+          });
 
-        // Flutter: headResp.headers["set-cookie"]?.forEach((element) { ... })
-        const setCookie = headResp.headers['set-cookie'];
-        if (setCookie) {
-          // setCookie 可能是数组或字符串（与 Flutter 的 forEach 一致）
-          const cookieArray = Array.isArray(setCookie)
-            ? setCookie
-            : [setCookie];
-          for (const cookieStr of cookieArray) {
-            // Flutter: var cookie = element.split(";")[0];
-            const cookie = cookieStr.split(';')[0].trim();
-            // Flutter: if (cookie.contains("ttwid")) { dyCookie += "$cookie;"; }
-            if (cookie.includes('ttwid')) {
-              dyCookie += `${cookie};`;
-            }
-            // Flutter: if (cookie.contains("__ac_nonce")) { dyCookie += "$cookie;"; }
-            if (cookie.includes('__ac_nonce')) {
-              dyCookie += `${cookie};`;
+          // Flutter: headResp.headers["set-cookie"]?.forEach((element) { ... })
+          const setCookie = headResp.headers['set-cookie'];
+          if (setCookie) {
+            // setCookie 可能是数组或字符串（与 Flutter 的 forEach 一致）
+            const cookieArray = Array.isArray(setCookie)
+              ? setCookie
+              : [setCookie];
+            for (const cookieStr of cookieArray) {
+              // Flutter: var cookie = element.split(";")[0];
+              const cookie = cookieStr.split(';')[0].trim();
+              // Flutter: if (cookie.contains("ttwid")) { dyCookie += "$cookie;"; }
+              if (cookie.includes('ttwid')) {
+                dyCookie += `${cookie};`;
+              }
+              // Flutter: if (cookie.contains("__ac_nonce")) { dyCookie += "$cookie;"; }
+              if (cookie.includes('__ac_nonce')) {
+                dyCookie += `${cookie};`;
+              }
             }
           }
         }
@@ -1071,29 +1111,28 @@ export class DouyinSite {
 
       return { hasMore: items.length >= 10, items };
     } catch (error: any) {
-      console.error('searchRooms error:', error?.message || error);
+      console.error('searchRooms error:', error?.message || '请求失败');
       if (error?.response) {
         console.error('Response status:', error.response.status);
-        console.error('Response data:', error.response.data);
       }
       throw error;
     }
   }
 
-  async searchAnchors(keyword, page = 1) {
+  async searchAnchors(keyword: string, page = 1) {
     throw new Error('抖音暂不支持搜索主播，请直接搜索直播间');
   }
 
-  async getLiveStatus(roomId) {
+  async getLiveStatus(roomId: string) {
     const result = await this.getRoomDetail(roomId);
     return result.status;
   }
 
-  async getSuperChatMessage(roomId) {
+  async getSuperChatMessage(roomId: string) {
     return [];
   }
 
-  generateRandomString(length) {
+  generateRandomString(length: number) {
     let result = '';
     for (let i = 0; i < length; i++) {
       result += Math.floor(Math.random() * 16).toString(16);
@@ -1101,7 +1140,7 @@ export class DouyinSite {
     return result;
   }
 
-  generateRandomNumber(length) {
+  generateRandomNumber(length: number) {
     let result = '';
     for (let i = 0; i < length; i++) {
       result += Math.floor(Math.random() * 10).toString();
@@ -1112,7 +1151,6 @@ export class DouyinSite {
   // 解析房间列表响应
   _parseRoomListResponse(result: any) {
     if (!result || !result.data || !Array.isArray(result.data.data)) {
-      console.warn('Douyin API returned invalid data:', result);
       return { hasMore: false, items: [] };
     }
 
@@ -1230,11 +1268,9 @@ export class DouyinSite {
         return url;
       }
     } catch (e: any) {
-      console.error('getAbogusUrl unexpected error:', e?.message || e);
+      console.error('getAbogusUrl unexpected error:', e?.message || '请求失败');
       // 如果都失败了，直接返回原 URL
       return url;
     }
   }
 }
-
-DouyinSite.getDouyinDefaultCookie();

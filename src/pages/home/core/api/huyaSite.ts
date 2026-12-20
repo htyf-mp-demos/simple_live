@@ -1,6 +1,16 @@
-import axios from 'axios';
+import axios from '../../../../services/httpClient';
 import md5 from 'md5';
 import { asT } from '../common/convertHelper';
+import { LiveCategory, LiveSubCategory } from '../model/liveCategory';
+import { LiveRoomDetail } from '../model/liveRoomDetail';
+import { LivePlayQuality } from '../model/livePlayQuality';
+
+interface HuyaStreamLine {
+  line: string;
+  streamName: string;
+  flvAntiCode: string;
+}
+
 
 export class HuyaSite {
   id = 'huya';
@@ -9,7 +19,7 @@ export class HuyaSite {
     'Mozilla/5.0 (Linux; Android 11; Pixel 5) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/90.0.4430.91 Mobile Safari/537.36 Edg/117.0.0.0';
 
   async getCategories() {
-    const categories = [
+    const categories: LiveCategory[] = [
       { id: '1', name: '网游', children: [] },
       { id: '2', name: '单机', children: [] },
       { id: '8', name: '娱乐', children: [] },
@@ -22,7 +32,7 @@ export class HuyaSite {
     return categories;
   }
 
-  async getSubCategories(id) {
+  async getSubCategories(id: string) {
     const resp = await axios.get(
       'https://live.cdn.huya.com/liveconfig/game/bussLive',
       {
@@ -50,7 +60,7 @@ export class HuyaSite {
     return subs;
   }
 
-  async getCategoryRooms(category, page = 1) {
+  async getCategoryRooms(category: LiveSubCategory, page = 1) {
     const resp = await axios.get('https://www.huya.com/cache.php', {
       params: {
         m: 'LiveList',
@@ -80,7 +90,7 @@ export class HuyaSite {
     return { hasMore, items };
   }
 
-  async getPlayQualities(detail) {
+  async getPlayQualities(detail: LiveRoomDetail) {
     const urlData = detail.data;
     if (!urlData.bitRates || urlData.bitRates.length === 0) {
       urlData.bitRates = [
@@ -102,7 +112,7 @@ export class HuyaSite {
     return qualities;
   }
 
-  async getPlayUrls(detail, quality) {
+  async getPlayUrls(detail: LiveRoomDetail, quality: LivePlayQuality) {
     const ls = [];
     for (const element of quality.data.urls) {
       const url = await this.getPlayUrl(
@@ -121,7 +131,7 @@ export class HuyaSite {
     };
   }
 
-  async getPlayUrl(line, bitRate, uid) {
+  async getPlayUrl(line: HuyaStreamLine, bitRate: number, uid: string | number) {
     const antiCode = this.processAntiCode(
       line.flvAntiCode,
       uid,
@@ -132,7 +142,7 @@ export class HuyaSite {
     return url;
   }
 
-  processAntiCode(antiCode, uid, streamName) {
+  processAntiCode(antiCode: string, uid: string | number, streamName: string) {
     const query = Object.fromEntries(new URLSearchParams(antiCode));
     if (!query.fm) return antiCode;
 
@@ -140,7 +150,7 @@ export class HuyaSite {
     query.ctype = 'tars_mobile';
     const wsTime =
       query.wsTime || Math.floor(Date.now() / 1000 + 21600).toString(16);
-    const seqId = (Date.now() + Number.parseInt(uid, 10)).toString();
+    const seqId = (Date.now() + Number.parseInt(String(uid), 10)).toString();
     const fm = query.fm.replace(/ /g, '+');
     const decodedFm = (globalThis as any).atob(fm);
     const prefix = decodedFm.split('_')[0];
@@ -211,7 +221,7 @@ export class HuyaSite {
     }
   }
 
-  async getRoomDetail(roomId) {
+  async getRoomDetail(roomId: string) {
     const roomInfo = await this._getRoomInfo(roomId);
     const tLiveInfo = roomInfo.roomInfo.tLiveInfo;
     const tProfileInfo = roomInfo.roomInfo.tProfileInfo;
@@ -269,7 +279,7 @@ export class HuyaSite {
     };
   }
 
-  async _getRoomInfo(roomId) {
+  async _getRoomInfo(roomId: string) {
     const resp = await axios.get(`https://m.huya.com/${roomId}`, {
       headers: { 'user-agent': this.kUserAgent },
     });
@@ -294,7 +304,7 @@ export class HuyaSite {
     return jsonObj;
   }
 
-  async searchRooms(keyword, page = 1) {
+  async searchRooms(keyword: string, page = 1) {
     const resp = await axios.get('https://search.cdn.huya.com/', {
       params: {
         m: 'Search',
@@ -328,7 +338,7 @@ export class HuyaSite {
     return { hasMore, items };
   }
 
-  async searchAnchors(keyword, page = 1) {
+  async searchAnchors(keyword: string, page = 1) {
     const resp = await axios.get('https://search.cdn.huya.com/', {
       params: {
         m: 'Search',
@@ -357,12 +367,12 @@ export class HuyaSite {
     return { hasMore, items };
   }
 
-  async getLiveStatus(roomId) {
+  async getLiveStatus(roomId: string) {
     const roomInfo = await this._getRoomInfo(roomId);
     return roomInfo.roomInfo.eLiveStatus === 2;
   }
 
-  getUid(t, e) {
+  getUid(t?: number, e?: number) {
     const n =
       '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz'.split(
         '',
@@ -385,7 +395,7 @@ export class HuyaSite {
     return o.join('');
   }
 
-  async getSuperChatMessage(roomId) {
+  async getSuperChatMessage(roomId: string) {
     // 尚不支持
     return [];
   }

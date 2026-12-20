@@ -1,6 +1,7 @@
 // SuperChat 卡片组件
 import React, { useState, useEffect } from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, StyleSheet } from 'react-native';
+import { Text } from './text';
 import { LiveSuperChatMessage } from '../pages/home/core/interface/liveSuperChatMessage';
 import { Utils } from '../utils';
 import NetImage from './net-image';
@@ -26,7 +27,7 @@ const SuperChatCard: React.FC<SuperChatCardProps> = ({
     setCountdown(initialCountdown > 0 ? initialCountdown : 0);
 
     const timer = setInterval(() => {
-      setCountdown((prev) => {
+      setCountdown(prev => {
         if (prev <= 1) {
           clearInterval(timer);
           onExpire?.();
@@ -41,24 +42,29 @@ const SuperChatCard: React.FC<SuperChatCardProps> = ({
     };
   }, [message.endTime, onExpire]);
 
-  const displayCountdown = customCountdown !== undefined ? customCountdown : countdown;
+  const displayCountdown =
+    customCountdown !== undefined ? customCountdown : countdown;
   const backgroundColor = Utils.convertHexColor(message.backgroundColor);
-  const backgroundBottomColor = Utils.convertHexColor(message.backgroundBottomColor);
+  const backgroundBottomColor = Utils.convertHexColor(
+    message.backgroundBottomColor,
+  );
 
   return (
     <View style={[styles.container, { backgroundColor }]}>
       <View style={styles.header}>
-        <NetImage
-          source={{ uri: message.face }}
-          style={styles.avatar}
-        />
+        <NetImage picUrl={message.face} style={styles.avatar} />
         <View style={styles.userInfo}>
           <Text style={styles.userName}>{message.userName}</Text>
           <Text style={styles.price}>￥{message.price}</Text>
         </View>
         <Text style={styles.countdown}>{displayCountdown}</Text>
       </View>
-      <View style={[styles.messageContainer, { backgroundColor: backgroundBottomColor }]}>
+      <View
+        style={[
+          styles.messageContainer,
+          { backgroundColor: backgroundBottomColor },
+        ]}
+      >
         <Text style={styles.message}>{message.message}</Text>
       </View>
     </View>
@@ -111,4 +117,3 @@ const styles = StyleSheet.create({
 });
 
 export default SuperChatCard;
-

@@ -1,4 +1,5 @@
-import axios from 'axios';
+import axios from '../../../../services/httpClient';
+import type { AxiosRequestConfig } from 'axios';
 import md5 from 'md5';
 import urlParser from 'url-parse';
 import { asT } from '../common/convertHelper';
@@ -10,14 +11,30 @@ import { LivePlayUrl } from '../model/livePlayUrl';
 import { LiveSearchRoomResult, LiveSearchAnchorResult } from '../model/liveSearchResult';
 import { LiveSuperChatMessage } from '../interface/liveSuperChatMessage';
 
+/** Preserve the API stage/code without parsing display text to decide recovery. */
+class BilibiliAPIError extends Error {
+  constructor(readonly apiCode: number | undefined, action: string, message: string) {
+    super(`哔哩哔哩${action}接口 (${apiCode ?? '未知状态'})：${message}`);
+  }
+}
+
 // Bilibili 直播站点相关API封装
 export class BilibiliSite {
   id = "bilibili"; // 站点ID
   name = "哔哩哔哩直播"; // 站点名称
-  cookie = "buvid4=4FF0C693-6A36-2D3D-719B-8A716FF87BE978006-022071921-ISMe0ZcZC2gXIxNMj9RriA%3D%3D; CURRENT_BLACKGAP=0; header_theme_version=CLOSE; enable_web_push=DISABLE; buvid_fp=c0dca776ea03309ebcd3aa4bf6f7783d; _uuid=E8F10BD82-4694-FC92-14102-F75B64266691034448infoc; buvid3=BACC3568-05DC-2AEC-F506-634021A7B34102845infoc; b_nut=1724417602; hit-dyn-v2=1; LIVE_BUVID=AUTO2217335698165281; CURRENT_QUALITY=80; rpdid=|(ku|u)k)YYu0J'u~J)~kJ~l); enable_feed_channel=ENABLE; PVID=1; DedeUserID=13560880; DedeUserID__ckMd5=7e2c8314e5922304; home_feed_column=5; browser_resolution=1681-958; bili_ticket=eyJhbGciOiJIUzI1NiIsImtpZCI6InMwMyIsInR5cCI6IkpXVCJ9.eyJleHAiOjE3NTE2ODQ4MTksImlhdCI6MTc1MTQyNTU1OSwicGx0IjotMX0.28Cg0KscxzgGEOmIAeYyNXRPzRig-MYhFeHc3R9XsXw; bili_ticket_expires=1751684759; SESSDATA=223beba6%2C1766977620%2Cfc96a%2A72CjDDDXKKmOZmmLpCezL6o1ktc7qzBf3t2eVjvJ7YJMcCnJCU24OCOl0Tlv6RSQA-QBYSVkdLWEdlYnVwUnRHb3RtNWxQZHAyZU5TZEM1b0pMdExCWmlyT1NmQURtSlc3LVF5d3ozSGJqMEtPTHZnWFp5cnF1RGRadnBOaFV0aDU3bktuUnhLdElnIIEC; bili_jct=6addd454908a44fa67bc7498c091d4ad; sid=8a0pf2bi; CURRENT_FNVAL=4048; b_lsid=ECE922B5_197D5C61D17; bp_t_offset_13560880=1085785702571966464"; // 用户cookie
+  cookie = ''; // 账号凭据只从用户本机配置加载，禁止随源码或资源包分发。
   userId = 0; // 用户ID
   buvid3 = ""; // buvid3标识
   buvid4 = ""; // buvid4标识
+
+  /** 使用用户本机保存的 Cookie；切换/退出账号时清理旧 uid 和设备标识，不记录凭据。 */
+  setUserCookie(cookie: string): void {
+    this.cookie = cookie;
+    const field = (name: string) => new RegExp(`(?:^|;)\\s*${name}=([^;]*)`).exec(cookie)?.[1] || '';
+    this.userId = Number.parseInt(field('DedeUserID'), 10) || 0;
+    this.buvid3 = field('buvid3');
+    this.buvid4 = field('buvid4');
+  }
 
   // 默认UserAgent
   static kDefaultUserAgent =
@@ -28,10 +45,20 @@ export class BilibiliSite {
   // WBI签名相关静态变量
   static kImgKey = '';
   static kSubKey = '';
+  private static wbiKeysRequest?: Promise<{ img_key: string; sub_key: string }>;
   // mixinKey算法的映射表
   static mixinKeyEncTab = [
     46,47,18,2,53,8,23,32,15,50,10,31,58,3,45,35,27,43,5,49,33,9,42,19,29,28,14,39,12,38,41,13,37,48,7,16,24,55,40,61,26,17,0,1,60,51,30,4,22,25,54,21,56,59,6,63,57,62,11,36,20,34,44,52
   ];
+
+  /** Each request already supplies this miniapp's chosen account/device Cookie.
+   * RN iOS XHR defaults withCredentials=true and otherwise prepends shared-host
+   * cookies before appending that header. Keep those stores out of this client;
+   * do not clear them or change the host/global Axios defaults.
+   */
+  private request(url: string, options: AxiosRequestConfig) {
+    return axios.get(url, { ...options, withCredentials: false });
+  }
 
   // 获取请求头，自动补全buvid3/4
   async getHeader() {
@@ -57,7 +84,7 @@ export class BilibiliSite {
 
   // 获取直播分区及子分区
   async getCategories(): Promise<LiveCategory[]> {
-    const resp = await axios.get("https://api.live.bilibili.com/room/v1/Area/getList", {
+    const resp = await this.request("https://api.live.bilibili.com/room/v1/Area/getList", {
       params: { need_entrance: 1, parent_id: 0 },
       headers: await this.getHeader(),
     });
@@ -89,11 +116,12 @@ export class BilibiliSite {
       const baseUrl = "https://api.live.bilibili.com/xlive/web-interface/v1/second/getList";
       const url = `${baseUrl}?platform=web&parent_area_id=${category.parentId}&area_id=${category.id}&sort_type=&page=${page}&w_webid=${wbiWebid}`;
       const queryParams = await this.getWbiSign(url);
-      const resp = await axios.get(baseUrl, {
+      const resp = await this.request(baseUrl, {
         params: queryParams,
         headers: await this.getHeader(),
       });
       const result = resp.data;
+      this.requireData(result, '分类');
       const hasMore = result?.data?.has_more === 1;
       const items = [];
       for (const item of result?.data?.list || []) {
@@ -107,14 +135,13 @@ export class BilibiliSite {
       }
       return { hasMore, items };
     } catch (error) {
-      console.error('error', error);
-      return { hasMore: false, items: [] };
+      throw error;
     } 
   }
 
   // 获取直播间支持的清晰度列表
   async getPlayQualities(detail: LiveRoomDetail): Promise<LivePlayQuality[]> {
-    const resp = await axios.get("https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo", {
+    const resp = await this.request("https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo", {
       params: {
         room_id: detail.roomId,
         protocol: "0,1",
@@ -143,7 +170,7 @@ export class BilibiliSite {
 
   // 获取直播间播放流地址列表
   async getPlayUrls(detail: LiveRoomDetail, quality: LivePlayQuality): Promise<LivePlayUrl> {
-    const resp = await axios.get("https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo", {
+    const resp = await this.request("https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo", {
       params: {
         room_id: detail.roomId,
         protocol: "0,1",
@@ -169,7 +196,7 @@ export class BilibiliSite {
       }
     }
     // 优先非mcdn线路
-    urls.sort((a, b) => (a.includes("mcdn") ? 1 : -1));
+    urls.sort((a, b) => Number(a.includes("mcdn")) - Number(b.includes("mcdn")));
     return {
       urls,
       headers: {
@@ -181,39 +208,51 @@ export class BilibiliSite {
 
   // 获取推荐直播间列表
   async getRecommendRooms(page = 1): Promise<LiveCategoryResult> {
-    try {
     const baseUrl = "https://api.live.bilibili.com/xlive/web-interface/v1/second/getListByArea";
     const url = `${baseUrl}?platform=web&sort=online&page_size=30&page=${page}`;
-    const queryParams = await this.getWbiSign(url);
-    const resp = await axios.get(baseUrl, {
-      params: queryParams,
-      headers: await this.getHeader(),
-    });
-    const result = resp.data;
-      
-      // 添加数据验证
-      if (!result || !result.data || !result.data.list) {
-        console.warn('Bilibili API returned invalid data:', result);
-        return { hasMore: false, items: [] };
-      }
-      
-    const hasMore = result.data.list.length > 0;
+    const data = await this.requestSignedData(url, '推荐');
+    if (!Array.isArray(data.list)) throw new Error('哔哩哔哩推荐数据格式异常');
     const items = [];
-    for (const item of result.data.list) {
-        if (!item) continue;
+    for (const item of data.list) {
+      if (!item) continue;
       items.push({
-          roomId: item.roomid?.toString() || '',
-          title: item.title?.toString() || '',
-          cover: item.cover ? `${item.cover}@400w.jpg` : '',
-          userName: item.uname?.toString() || '',
+        roomId: item.roomid?.toString() || '',
+        title: item.title?.toString() || '',
+        cover: item.cover ? `${item.cover}@400w.jpg` : '',
+        userName: item.uname?.toString() || '',
         online: parseInt(item.online) || 0,
       });
     }
-    return { hasMore, items };
-    } catch (error) {
-      console.error('Bilibili getRecommendRooms error:', error);
-      return { hasMore: false, items: [] };
+    return { hasMore: data.list.length > 0, items };
+  }
+
+  /** Recover one signed request after -352. Share refreshes across Home/room
+   * callers; never invalidate keys installed after this request was signed. */
+  private async requestSignedData(url: string, action: string) {
+    const baseUrl = url.split('?')[0];
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const { params: queryParams, keys: signedKeys } = await this.getSignedRequest(url);
+      const resp = await this.request(baseUrl, {
+        params: queryParams,
+        headers: await this.getHeader(),
+      });
+      const result = resp.data;
+      if (Number(result?.code) === -352 && attempt === 0) {
+        // A long-running miniapp may retain old public signing parameters.
+        // Refresh them once and sign this same request again. Keep the user's
+        // account/device cookies; a second rejection remains a real error.
+        // An older concurrent response must not discard newer keys.
+        if (BilibiliSite.kImgKey === signedKeys.img_key && BilibiliSite.kSubKey === signedKeys.sub_key && !BilibiliSite.wbiKeysRequest) {
+          BilibiliSite.kImgKey = '';
+          BilibiliSite.kSubKey = '';
+        }
+        try { await this.getWbiKeys(); }
+        catch { this.requireData(result, action); }
+        continue;
+      }
+      return this.requireData(result, action);
     }
+    throw new Error(`哔哩哔哩${action}请求失败，请重试`);
   }
 
   // 获取直播间详细信息，包括弹幕服务器、主播信息等
@@ -223,14 +262,9 @@ export class BilibiliSite {
 
     const danmuInfoBaseUrl = "https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuInfo";
     const danmuInfoUrl = `${danmuInfoBaseUrl}?id=${realRoomId}`;
-    const queryParams = await this.getWbiSign(danmuInfoUrl);
-    const roomDanmakuResp = await axios.get(danmuInfoBaseUrl, {
-      params: queryParams,
-      headers: await this.getHeader(),
-    });
-    const roomDanmakuResult = roomDanmakuResp.data;
+    const roomDanmakuData = await this.requestSignedData(danmuInfoUrl, '弹幕');
     // 获取弹幕服务器host列表
-    const serverHosts = (roomDanmakuResult.data.host_list || []).map((e: any) => e.host.toString());
+    const serverHosts = (roomDanmakuData.host_list || []).map((e: any) => e.host.toString());
 
     // 提取开播时间
     const liveStartTime = roomInfo.room_info?.live_start_time?.toString();
@@ -249,7 +283,7 @@ export class BilibiliSite {
       danmakuData: {
         roomId: parseInt(realRoomId) || 0,
         uid: this.userId,
-        token: roomDanmakuResult.data.token.toString(),
+        token: roomDanmakuData.token.toString(),
         serverHost: serverHosts.length > 0 ? serverHosts[0] : "broadcastlv.chat.bilibili.com",
         buvid: this.buvid3,
         cookie: this.cookie,
@@ -261,17 +295,77 @@ export class BilibiliSite {
   // 获取直播间基础信息（room_id、主播等）
   async getRoomInfo(roomId: string) {
     const url = `https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByRoom?room_id=${roomId}`;
-    const queryParams = await this.getWbiSign(url);
-    const resp = await axios.get("https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByRoom", {
-      params: queryParams,
-      headers: await this.getHeader(),
+    let data;
+    try {
+      data = await this.requestSignedData(url, '房间');
+    } catch (error) {
+      if (!(error instanceof BilibiliAPIError) || error.apiCode !== -352) throw error;
+      // Some devices/requests are refused by the web-specific endpoint even
+      // after its bounded re-sign. These official public endpoints provide the
+      // same room/anchor fields. Use them once, validate identity, and retain the
+      // original web error if they also fail. Never replace account/device state.
+      try { data = await this.getPublicRoomInfo(roomId); }
+      catch { throw error; }
+    }
+    if (!data.room_info || !data.anchor_info?.base_info) throw new Error('哔哩哔哩房间数据格式异常');
+    return data;
+  }
+
+  private async getPublicRoomInfo(roomId: string) {
+    const positiveId = (value: unknown) =>
+      (typeof value === 'number' || typeof value === 'string') &&
+      /^\d+$/.test(String(value)) && Number.isSafeInteger(Number(value)) && Number(value) > 0;
+    const response = await this.request('https://api.live.bilibili.com/room/v1/Room/get_info', {
+      params: { room_id: roomId }, headers: await this.getHeader(),
     });
-    return resp.data.data;
+    const room = this.requireData(response.data, '房间');
+    if (!positiveId(room.room_id) || !positiveId(room.uid) ||
+        (String(room.room_id) !== roomId && String(room.short_id) !== roomId) ||
+        typeof room.title !== 'string' || typeof room.description !== 'string' ||
+        ![0, 1, 2].includes(room.live_status) ||
+        typeof room.online !== 'number' || !Number.isFinite(room.online)) {
+      throw new Error('哔哩哔哩公开房间数据格式异常');
+    }
+    const realRoomId = String(room.room_id);
+    const anchorResponse = await this.request('https://api.live.bilibili.com/live_user/v1/UserInfo/get_anchor_in_room', {
+      params: { roomid: realRoomId }, headers: await this.getHeader(),
+    });
+    const anchor = this.requireData(anchorResponse.data, '主播').info;
+    if (!anchor || !positiveId(anchor.uid) || String(anchor.uid) !== String(room.uid) ||
+        typeof anchor.uname !== 'string' || typeof anchor.face !== 'string') {
+      throw new Error('哔哩哔哩公开主播数据格式异常');
+    }
+    // Public get_info uses a Shanghai wall-clock string; room_init's epoch
+    // independently confirms its zone. Reject invalid/offline dates instead of
+    // letting the device locale fabricate an elapsed-live time.
+    let liveStartTime = 0;
+    if (typeof room.live_time === 'string' && /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/.test(room.live_time) && !room.live_time.startsWith('0000-')) {
+      const epoch = Date.parse(`${room.live_time.replace(' ', 'T')}+08:00`);
+      if (Number.isFinite(epoch) && new Date(epoch + 8 * 3600000).toISOString().slice(0, 19).replace('T', ' ') === room.live_time) liveStartTime = epoch / 1000;
+    }
+    return {
+      room_info: {
+        room_id: Number(realRoomId), title: room.title,
+        cover: typeof room.user_cover === 'string' && room.user_cover ? room.user_cover : typeof room.keyframe === 'string' ? room.keyframe : '',
+        online: room.online, live_status: room.live_status,
+        description: room.description, live_start_time: liveStartTime,
+      },
+      anchor_info: { base_info: { uname: anchor.uname, face: anchor.face } },
+    };
+  }
+
+  private requireData(result: any, action: string) {
+    if (result?.code !== 0) {
+      const message = typeof result?.message === 'string' ? result.message.slice(0, 120) : '请求失败';
+      throw new BilibiliAPIError(Number.isFinite(Number(result?.code)) ? Number(result.code) : undefined, action, message);
+    }
+    if (!result.data) throw new Error(`哔哩哔哩${action}数据格式异常`);
+    return result.data;
   }
 
   // 直播间搜索
   async searchRooms(keyword: string, page = 1): Promise<LiveSearchRoomResult> {
-    const resp = await axios.get("https://api.bilibili.com/x/web-interface/search/type?context=&search_type=live&cover_type=user_cover", {
+    const resp = await this.request("https://api.bilibili.com/x/web-interface/search/type?context=&search_type=live&cover_type=user_cover", {
       params: {
         order: "",
         keyword,
@@ -284,9 +378,11 @@ export class BilibiliSite {
       },
       headers: await this.getHeader(),
     });
-    const result = resp.data;
+    const data = this.requireData(resp.data, '搜索房间');
+    const rooms = data.result?.live_room;
+    if (rooms != null && !Array.isArray(rooms)) throw new Error('哔哩哔哩房间搜索数据格式异常');
     const items = [];
-    for (const item of result.data.result.live_room || []) {
+    for (const item of rooms || []) {
       let title = item.title.toString();
       // 去除高亮标签
       title = title.replace(/<.*?em.*?>/g, "");
@@ -303,7 +399,7 @@ export class BilibiliSite {
 
   // 主播搜索
   async searchAnchors(keyword: string, page = 1): Promise<LiveSearchAnchorResult> {
-    const resp = await axios.get("https://api.bilibili.com/x/web-interface/search/type?context=&search_type=live_user&cover_type=user_cover", {
+    const resp = await this.request("https://api.bilibili.com/x/web-interface/search/type?context=&search_type=live_user&cover_type=user_cover", {
       params: {
         order: "",
         keyword,
@@ -316,9 +412,10 @@ export class BilibiliSite {
       },
       headers: await this.getHeader(),
     });
-    const result = resp.data;
+    const data = this.requireData(resp.data, '搜索主播');
+    if (data.result != null && !Array.isArray(data.result)) throw new Error('哔哩哔哩主播搜索数据格式异常');
     const items = [];
-    for (const item of result.data.result || []) {
+    for (const item of data.result || []) {
       let uname = item.uname.toString();
       uname = uname.replace(/<.*?em.*?>/g, "");
       items.push({
@@ -333,7 +430,7 @@ export class BilibiliSite {
 
   // 查询直播间是否正在直播
   async getLiveStatus(roomId: string): Promise<boolean> {
-    const resp = await axios.get("https://api.live.bilibili.com/room/v1/Room/get_info", {
+    const resp = await this.request("https://api.live.bilibili.com/room/v1/Room/get_info", {
       params: { room_id: roomId },
       headers: await this.getHeader(),
     });
@@ -343,7 +440,7 @@ export class BilibiliSite {
 
   // 获取直播间SuperChat留言
   async getSuperChatMessage(roomId: string): Promise<LiveSuperChatMessage[]> {
-    const resp = await axios.get("https://api.live.bilibili.com/av/v1/SuperChat/getMessageList", {
+    const resp = await this.request("https://api.live.bilibili.com/av/v1/SuperChat/getMessageList", {
       params: { room_id: roomId },
       headers: await this.getHeader(),
     });
@@ -373,7 +470,7 @@ export class BilibiliSite {
           b_4: /buvid4=(.*?);/.exec(this.cookie)?.[1] || "",
         };
       }
-      const resp = await axios.get("https://api.bilibili.com/x/frontend/finger/spi", {
+      const resp = await this.request("https://api.bilibili.com/x/frontend/finger/spi", {
         headers: {
           "user-agent": BilibiliSite.kDefaultUserAgent,
           "referer": BilibiliSite.kDefaultReferer,
@@ -399,24 +496,22 @@ export class BilibiliSite {
     if (BilibiliSite.kImgKey && BilibiliSite.kSubKey) {
       return { img_key: BilibiliSite.kImgKey, sub_key: BilibiliSite.kSubKey };
     }
-    try {
-      const resp = await axios.get('https://api.bilibili.com/x/web-interface/nav', {
-        headers: await this.getHeader(),
-      });
-      const imgUrl = resp.data.data.wbi_img.img_url.toString();
-      const subUrl = resp.data.data.wbi_img.sub_url.toString();
-      
-      // 截取文件名部分作为key
-      const img_key = imgUrl.substring(imgUrl.lastIndexOf('/') + 1, imgUrl.lastIndexOf('.'));
-      const sub_key = subUrl.substring(subUrl.lastIndexOf('/') + 1, subUrl.lastIndexOf('.'));
-      BilibiliSite.kImgKey = img_key;
-      BilibiliSite.kSubKey = sub_key;
-      return { img_key, sub_key };
-    } catch (error) {
-      console.error('获取WBI keys失败:', error);
-      // 如果获取失败，使用默认值
-      return { img_key: 'a1b2c3d4', sub_key: 'e5f6g7h8' };
+    if (!BilibiliSite.wbiKeysRequest) {
+      BilibiliSite.wbiKeysRequest = (async () => {
+        const resp = await this.request('https://api.bilibili.com/x/web-interface/nav', {
+          headers: await this.getHeader(),
+        });
+        // 未登录时 code=-101 仍提供公开 wbi_img；只使用真实的完整签名 key。
+        const image = resp.data?.data?.wbi_img;
+        const key = (url: unknown) => typeof url === 'string' ? url.slice(url.lastIndexOf('/') + 1, url.lastIndexOf('.')) : '';
+        const img_key = key(image?.img_url), sub_key = key(image?.sub_url);
+        if (img_key.length !== 32 || sub_key.length !== 32) throw new Error('获取哔哩哔哩签名参数失败，请重试');
+        BilibiliSite.kImgKey = img_key;
+        BilibiliSite.kSubKey = sub_key;
+        return { img_key, sub_key };
+      })().finally(() => { BilibiliSite.wbiKeysRequest = undefined; });
     }
+    return BilibiliSite.wbiKeysRequest;
   }
 
   // WBI签名算法，对参数进行排序、过滤、拼接、md5加密
@@ -426,7 +521,7 @@ export class BilibiliSite {
     sub_key: string
   ) {
     const mixin_key = this.getMixinKey(img_key + sub_key),
-      curr_time = Math.round(Date.now() / 1000),
+      curr_time = Math.floor(Date.now() / 1000),
       chr_filter = /[!'()*]/g;
 
     Object.assign(params, { wts: `${curr_time}` });
@@ -444,7 +539,7 @@ export class BilibiliSite {
   
   // 获取wbiWebid标识
   async getWbiWebid() {
-    const resp = await axios.get("https://live.bilibili.com/p/eden/area-tags", {
+    const resp = await this.request("https://live.bilibili.com/p/eden/area-tags", {
       headers: await this.getHeader(),
     });
     const htmlContent = resp.data;
@@ -461,14 +556,14 @@ export class BilibiliSite {
 
   // 生成带WBI签名的参数对象
   async getWbiSign(url: string) {
+    return (await this.getSignedRequest(url)).params;
+  }
+
+  /** Capture the actual keys and signature together before another request can
+   * invalidate the shared cache. Public getWbiSign keeps its existing API. */
+  private async getSignedRequest(url: string) {
     const urlObj = urlParser(url, true);
-    try {
-      const { img_key, sub_key } = await this.getWbiKeys();
-      return this.encWbi(urlObj.query, img_key, sub_key);
-    } catch (error) {
-      console.error('WBI签名生成失败:', error);
-      // 如果签名失败，返回原始参数
-      return urlObj.query;
-    }
+    const keys = await this.getWbiKeys();
+    return { params: this.encWbi(urlObj.query, keys.img_key, keys.sub_key), keys };
   }
 }

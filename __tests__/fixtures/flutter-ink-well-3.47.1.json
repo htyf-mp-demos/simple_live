@@ -1,0 +1,1862 @@
+{
+  "sdk": "3.47.1",
+  "platform": "iOS",
+  "source": "Unchanged public ShadowCard, actual InkRipple/InkHighlight; scrollable parent",
+  "scope": "Framework gesture/fake-clock/paint trace, not a native touch acceptance",
+  "cases": {
+    "light-hold-confirm": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 99,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.0,
+                130.0
+              ],
+              "radius": 37.16187562543096,
+              "argb": 13158600,
+              "alpha": 0
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 12369084,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 125,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.759321328997615,
+                129.3750718265772
+              ],
+              "radius": 38.39440927410699,
+              "argb": 583583944,
+              "alpha": 34
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 230472892,
+              "alpha": 13
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 150,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                36.828794264793395,
+                128.494886136055
+              ],
+              "radius": 40.130382345555894,
+              "argb": 1154009288,
+              "alpha": 68
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 448576700,
+              "alpha": 26
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 175,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                38.35039844512939,
+                127.24259243011474
+              ],
+              "radius": 42.60025679871528,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 649903292,
+              "alpha": 38
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                40.38971236050129,
+                125.56421903073787
+              ],
+              "radius": 45.91047992154953,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 868007100,
+              "alpha": 51
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 300,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                51.767984580993655,
+                116.19980030059814
+              ],
+              "radius": 64.37974035186822,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 1723645116,
+              "alpha": 102
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 1100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 1723645116,
+              "alpha": 102
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 1100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 1723645116,
+              "alpha": 102
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1200,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 868007100,
+              "alpha": 51
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1325,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1724434632,
+              "alpha": 102
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1400,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 868796616,
+              "alpha": 51
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1475,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 13158600,
+              "alpha": 0
+            }
+          ],
+          "activations": 1
+        }
+      ],
+      "activations": 1,
+      "heldSurfaceRGBA": [
+        212,
+        213,
+        215,
+        255
+      ],
+      "theme": {
+        "highlight": 1723645116,
+        "splash": 1724434632,
+        "focus": 520093696,
+        "hover": 167772160
+      }
+    },
+    "light-quick-confirm": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.0,
+                130.0
+              ],
+              "radius": 37.16187562543096,
+              "argb": 13158600,
+              "alpha": 0
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 75,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                41.431362342834475,
+                124.70693187713623
+              ],
+              "radius": 47.601290655212566,
+              "argb": 583583944,
+              "alpha": 34
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 125,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                67.56196339428425,
+                103.20121596753597
+              ],
+              "radius": 90.01659472491093,
+              "argb": 1724434632,
+              "alpha": 102
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 275,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1724434632,
+              "alpha": 102
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 350,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 868796616,
+              "alpha": 51
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 425,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 13158600,
+              "alpha": 0
+            }
+          ],
+          "activations": 1
+        }
+      ],
+      "activations": 1,
+      "theme": {
+        "highlight": 1723645116,
+        "splash": 1724434632,
+        "focus": 520093696,
+        "hover": 167772160
+      }
+    },
+    "light-cancel": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 99,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.0,
+                130.0
+              ],
+              "radius": 37.16187562543096,
+              "argb": 13158600,
+              "alpha": 0
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 12369084,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 125,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.759321328997615,
+                129.3750718265772
+              ],
+              "radius": 38.39440927410699,
+              "argb": 583583944,
+              "alpha": 34
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 230472892,
+              "alpha": 13
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 150,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                36.828794264793395,
+                128.494886136055
+              ],
+              "radius": 40.130382345555894,
+              "argb": 1154009288,
+              "alpha": 68
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 448576700,
+              "alpha": 26
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 150,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                36.828794264793395,
+                128.494886136055
+              ],
+              "radius": 40.130382345555894,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 448576700,
+              "alpha": 26
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 175,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                38.35039844512939,
+                127.24259243011474
+              ],
+              "radius": 42.60025679871528,
+              "argb": 1724434632,
+              "alpha": 102
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 230472892,
+              "alpha": 13
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                40.38971236050129,
+                125.56421903073787
+              ],
+              "radius": 45.91047992154953,
+              "argb": 969459912,
+              "alpha": 57
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 12369084,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 225,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                42.767648100852966,
+                123.60715687274933
+              ],
+              "radius": 49.77035544781967,
+              "argb": 13158600,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        }
+      ],
+      "activations": 0,
+      "theme": {
+        "highlight": 1723645116,
+        "splash": 1724434632,
+        "focus": 520093696,
+        "hover": 167772160
+      }
+    },
+    "light-focus": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 0,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 25,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 268435456,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 520093696,
+              "alpha": 31
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 520093696,
+              "alpha": 31
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 75,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 268435456,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 0,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        }
+      ],
+      "activations": 0,
+      "theme": {
+        "highlight": 1723645116,
+        "splash": 1724434632,
+        "focus": 520093696,
+        "hover": 167772160
+      }
+    },
+    "light-hover": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 0,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 25,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 83886080,
+              "alpha": 5
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 167772160,
+              "alpha": 10
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 167772160,
+              "alpha": 10
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 75,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 83886080,
+              "alpha": 5
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 0,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        }
+      ],
+      "activations": 0,
+      "theme": {
+        "highlight": 1723645116,
+        "splash": 1724434632,
+        "focus": 520093696,
+        "hover": 167772160
+      }
+    },
+    "dark-hold-confirm": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 99,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.0,
+                130.0
+              ],
+              "radius": 37.16187562543096,
+              "argb": 13421772,
+              "alpha": 0
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 125,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.759321328997615,
+                129.3750718265772
+              ],
+              "radius": 38.39440927410699,
+              "argb": 365743308,
+              "alpha": 21
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 147639500,
+              "alpha": 8
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 150,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                36.828794264793395,
+                128.494886136055
+              ],
+              "radius": 40.130382345555894,
+              "argb": 734842060,
+              "alpha": 43
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 281857228,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 175,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                38.35039844512939,
+                127.24259243011474
+              ],
+              "radius": 42.60025679871528,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 416074956,
+              "alpha": 24
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                40.38971236050129,
+                125.56421903073787
+              ],
+              "radius": 45.91047992154953,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 550292684,
+              "alpha": 32
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 300,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                51.767984580993655,
+                116.19980030059814
+              ],
+              "radius": 64.37974035186822,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 1087163596,
+              "alpha": 64
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 1100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 1087163596,
+              "alpha": 64
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 1100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 1087163596,
+              "alpha": 64
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1200,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 550292684,
+              "alpha": 32
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1325,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1087163596,
+              "alpha": 64
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1400,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 550292684,
+              "alpha": 32
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 1475,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 1
+        }
+      ],
+      "activations": 1,
+      "heldSurfaceRGBA": [
+        101,
+        100,
+        103,
+        255
+      ],
+      "theme": {
+        "highlight": 1087163596,
+        "splash": 1087163596,
+        "focus": 536870911,
+        "hover": 184549375
+      }
+    },
+    "dark-quick-confirm": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.0,
+                130.0
+              ],
+              "radius": 37.16187562543096,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 75,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                41.431362342834475,
+                124.70693187713623
+              ],
+              "radius": 47.601290655212566,
+              "argb": 365743308,
+              "alpha": 21
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 125,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                67.56196339428425,
+                103.20121596753597
+              ],
+              "radius": 90.01659472491093,
+              "argb": 1087163596,
+              "alpha": 64
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 275,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 1087163596,
+              "alpha": 64
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 350,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 550292684,
+              "alpha": 32
+            }
+          ],
+          "activations": 1
+        },
+        {
+          "at": 425,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                91.5,
+                83.5
+              ],
+              "radius": 128.87291875143654,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 1
+        }
+      ],
+      "activations": 1,
+      "theme": {
+        "highlight": 1087163596,
+        "splash": 1087163596,
+        "focus": 536870911,
+        "hover": 184549375
+      }
+    },
+    "dark-cancel": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 99,
+          "layers": [],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.0,
+                130.0
+              ],
+              "radius": 37.16187562543096,
+              "argb": 13421772,
+              "alpha": 0
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 125,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                35.759321328997615,
+                129.3750718265772
+              ],
+              "radius": 38.39440927410699,
+              "argb": 365743308,
+              "alpha": 21
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 147639500,
+              "alpha": 8
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 150,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                36.828794264793395,
+                128.494886136055
+              ],
+              "radius": 40.130382345555894,
+              "argb": 734842060,
+              "alpha": 43
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 281857228,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 150,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                36.828794264793395,
+                128.494886136055
+              ],
+              "radius": 40.130382345555894,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 281857228,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 175,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                38.35039844512939,
+                127.24259243011474
+              ],
+              "radius": 42.60025679871528,
+              "argb": 1087163596,
+              "alpha": 64
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 147639500,
+              "alpha": 8
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 200,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                40.38971236050129,
+                125.56421903073787
+              ],
+              "radius": 45.91047992154953,
+              "argb": 617401548,
+              "alpha": 36
+            },
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 225,
+          "layers": [
+            {
+              "type": "ripple",
+              "center": [
+                42.767648100852966,
+                123.60715687274933
+              ],
+              "radius": 49.77035544781967,
+              "argb": 13421772,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        }
+      ],
+      "activations": 0,
+      "theme": {
+        "highlight": 1087163596,
+        "splash": 1087163596,
+        "focus": 536870911,
+        "hover": 184549375
+      }
+    },
+    "dark-focus": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 16777215,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 25,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 285212671,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 536870911,
+              "alpha": 31
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 536870911,
+              "alpha": 31
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 75,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 285212671,
+              "alpha": 16
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 16777215,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        }
+      ],
+      "activations": 0,
+      "theme": {
+        "highlight": 1087163596,
+        "splash": 1087163596,
+        "focus": 536870911,
+        "hover": 184549375
+      }
+    },
+    "dark-hover": {
+      "bounds": [
+        183.0,
+        167.0
+      ],
+      "position": [
+        35,
+        130
+      ],
+      "frames": [
+        {
+          "at": 0,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 16777215,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 25,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 100663295,
+              "alpha": 5
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 184549375,
+              "alpha": 10
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 50,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 184549375,
+              "alpha": 10
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 75,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 100663295,
+              "alpha": 5
+            }
+          ],
+          "activations": 0
+        },
+        {
+          "at": 100,
+          "layers": [
+            {
+              "type": "highlight",
+              "rect": [
+                0.0,
+                0.0,
+                183.0,
+                167.0
+              ],
+              "radius": 8.0,
+              "argb": 16777215,
+              "alpha": 0
+            }
+          ],
+          "activations": 0
+        }
+      ],
+      "activations": 0,
+      "theme": {
+        "highlight": 1087163596,
+        "splash": 1087163596,
+        "focus": 536870911,
+        "hover": 184549375
+      }
+    }
+  }
+}

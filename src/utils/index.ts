@@ -1,5 +1,6 @@
 // 工具函数
-import { Platform, Alert, Clipboard } from 'react-native';
+import { Platform, Alert } from 'react-native';
+import jssdk from '@htyf-mp/js-sdk';
 import { format, parseISO, isToday, isThisYear } from 'date-fns';
 import { zhCN } from 'date-fns/locale';
 
@@ -115,7 +116,7 @@ export class Utils {
   // 复制到剪贴板
   static async copyToClipboard(text: string): Promise<void> {
     try {
-      await Clipboard.setString(text);
+      await jssdk.setClipboardString(text);
       // 可以显示 Toast 提示
     } catch (error) {
       console.error('Copy to clipboard error', error);
@@ -125,7 +126,7 @@ export class Utils {
   // 获取剪贴板内容
   static async getClipboard(): Promise<string | null> {
     try {
-      const content = await Clipboard.getString();
+      const content = await jssdk.getClipboardString();
       return content || null;
     } catch (error) {
       console.error('Get clipboard error', error);

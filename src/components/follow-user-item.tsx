@@ -1,10 +1,13 @@
-// 关注用户项组件
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image } from 'react-native';
-import Icon from 'react-native-vector-icons/Feather';
+import { View, StyleSheet, TouchableOpacity, Image } from 'react-native';
+import { Text } from './text';
+import { useThemeStyles, useAppTheme } from '../app/theme';
+import { ThemeColors } from '../app/themeColors';
 import { FollowUser } from '../models/FollowUser';
 import { Sites } from '../app/sites';
 import NetImage from './net-image';
+import FollowSourceIcon from './follow-source-icon';
+import SourceFontRuns, { sourceFontPaintStyle } from './source-font-runs';
 
 interface FollowUserItemProps {
   item: FollowUser;
@@ -14,283 +17,197 @@ interface FollowUserItemProps {
   playing?: boolean;
 }
 
-const FollowUserItem: React.FC<FollowUserItemProps> = ({
+/** Source FollowUserItem/ListTile presentation, shared by follows and player list. */
+export default function FollowUserItem({
   item,
   onRemove,
   onTap,
   onLongPress,
   playing = false,
-}) => {
+}: FollowUserItemProps) {
+  const styles = useThemeStyles(createStyles),
+    { colors } = useAppTheme();
   const site = Sites.allSites[item.siteId];
-  
-  const getStatus = (status?: number): string => {
-    if (status === 0) return '读取中';
-    if (status === 1) return '未开播';
-    return '直播中';
+  const status = item.liveStatus || 0,
+    live = status === 2;
+  const duration = (start?: string) => {
+    if (!start || start === '0') return '';
+    const text = start.trim();
+    if (!/^[+-]?\d+$/.test(text)) return '--小时--分钟';
+    const timestamp = Number(text);
+    if (!Number.isFinite(timestamp)) return '--小时--分钟';
+    const seconds = Math.floor(Date.now() / 1000) - timestamp;
+    // Dart ~/ truncates and its remainder with a positive divisor is nonnegative.
+    const hours = Math.trunc(seconds / 3600),
+      minutes = Math.trunc((((seconds % 3600) + 3600) % 3600) / 60);
+    if (hours === 0 && minutes === 0) return '不足1分钟';
+    return `${hours > 0 ? `${hours}小时` : ''}${minutes > 0 ? `${minutes}分钟` : ''}`;
   };
-
-  const formatLiveDuration = (startTime?: string): string => {
-    if (!startTime || startTime === '0') {
-      return '';
-    }
-    try {
-      const startTimeStamp = parseInt(startTime);
-      const currentTimeStamp = Math.floor(Date.now() / 1000);
-      const durationInSeconds = currentTimeStamp - startTimeStamp;
-
-      const hours = Math.floor(durationInSeconds / 3600);
-      const minutes = Math.floor((durationInSeconds % 3600) / 60);
-
-      const hourText = hours > 0 ? `${hours}小时` : '';
-      const minuteText = minutes > 0 ? `${minutes}分钟` : '';
-
-      if (hours === 0 && minutes === 0) {
-        return '不足1分钟';
-      }
-
-      return `${hourText}${minuteText}`;
-    } catch (error) {
-      console.error('格式化开播时长出错:', error);
-      return '--小时--分钟';
-    }
-  };
-
-  const status = item.liveStatus || 0;
-  const statusText = getStatus(status);
-  const showStatus = status !== 0;
-  const isLive = status === 2;
-
   return (
     <TouchableOpacity
-      style={[styles.container, isLive && styles.containerLive]}
+      style={styles.container}
       onPress={onTap}
       onLongPress={onLongPress}
       activeOpacity={0.7}
+      accessibilityActions={
+        onRemove || onLongPress
+          ? [
+              ...(onLongPress
+                ? [{ name: 'longpress' as const, label: '设置标签' }]
+                : []),
+              ...(onRemove
+                ? [{ name: 'delete' as const, label: '取消关注' }]
+                : []),
+            ]
+          : undefined
+      }
+      onAccessibilityAction={
+        onRemove || onLongPress
+          ? event => {
+              if (event.nativeEvent.actionName === 'delete') onRemove?.();
+              else if (event.nativeEvent.actionName === 'activate') onTap?.();
+              else if (event.nativeEvent.actionName === 'longpress')
+                onLongPress?.();
+            }
+          : undefined
+      }
     >
-      <View style={styles.avatarContainer}>
-        <NetImage
-          picUrl={item.face}
-          width={56}
-          height={56}
-          borderRadius={28}
+      {item.face ? (
+        <NetImage picUrl={item.face} width={48} height={48} borderRadius={24} />
+      ) : (
+        <Image
+          source={require('../assets/images/logo.png')}
+          style={styles.avatar}
         />
-        {isLive && <View style={styles.liveBadge} />}
-      </View>
+      )}
       <View style={styles.content}>
         <View style={styles.titleRow}>
-          <Text style={styles.userName} numberOfLines={1}>
-            {item.userName}
+          <Text style={[styles.userName, sourceFontPaintStyle(0.5)]}>
+            <SourceFontRuns value={item.userName} size={16} spacing={0.5} />
           </Text>
-          {showStatus && (
-            <View
-              style={[
-                styles.statusBadge,
-                isLive && styles.statusBadgeLive,
-              ]}
-            >
+          {status !== 0 && (
+            <View style={styles.status}>
               <View
                 style={[
-                  styles.statusDot,
-                  { backgroundColor: isLive ? '#4CAF50' : '#999' },
+                  styles.dot,
+                  { backgroundColor: live ? '#4caf50' : '#9e9e9e' },
                 ]}
               />
               <Text
                 style={[
                   styles.statusText,
-                  isLive && styles.statusTextLive,
+                  { color: live ? colors.onSurface : '#9e9e9e' },
                 ]}
               >
-                {statusText}
+                {live ? '直播中' : '未开播'}
               </Text>
             </View>
           )}
         </View>
-        <View style={styles.subtitleRow}>
-          {site && (
-            <View style={styles.siteInfo}>
+        <View style={styles.subtitle}>
+          {!!site && (
+            <>
               <Image source={site.logo} style={styles.siteLogo} />
-              <Text style={styles.siteName} numberOfLines={1}>
-                {site.name}
-              </Text>
-            </View>
+              <Text style={styles.siteName}>{site.name}</Text>
+            </>
           )}
           {playing ? (
-            <View style={styles.playingBadge}>
-              <Icon name="play" size={12} color="#3498db" />
-              <Text style={styles.playingText}>正在观看</Text>
-            </View>
-          ) : isLive && item.liveStartTime ? (
-            <View style={styles.liveTimeBadge}>
-              <Icon name="radio" size={12} color="#4CAF50" />
-              <Text style={styles.liveTimeText}>
-                {formatLiveDuration(item.liveStartTime)}
-              </Text>
-            </View>
+            <Text style={styles.playingText}>正在观看</Text>
+          ) : live && item.liveStartTime != null ? (
+            <Text style={styles.liveTime}>
+              开播了{duration(item.liveStartTime)}
+            </Text>
           ) : null}
         </View>
       </View>
       {playing ? (
-        <View style={styles.trailing}>
-          <View style={styles.playingIndicator}>
-            <Icon name="play-circle" size={24} color="#3498db" />
-          </View>
+        <View style={styles.playingTrailing}>
+          <FollowSourceIcon name="play" color={colors.textSecondary} />
         </View>
-      ) : onRemove ? (
-        <TouchableOpacity
-          onPress={onRemove}
-          style={styles.removeButton}
-          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        >
-          <View style={styles.removeButtonInner}>
-            <Icon name="x" size={16} color="#999" />
-          </View>
-        </TouchableOpacity>
-      ) : null}
+      ) : (
+        !!onRemove && (
+          <TouchableOpacity
+            onPress={onRemove}
+            style={styles.removeButton}
+            accessibilityRole="button"
+            accessibilityLabel={`取消关注${item.userName}`}
+          >
+            <FollowSourceIcon name="dislike" color={colors.textSecondary} />
+          </TouchableOpacity>
+        )
+      )}
     </TouchableOpacity>
   );
-};
+}
 
-const styles = StyleSheet.create({
-  container: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 14,
-    paddingHorizontal: 16,
-    backgroundColor: '#fff',
-    borderBottomWidth: 1,
-    borderBottomColor: '#f0f0f0',
-  },
-  containerLive: {
-    backgroundColor: '#f9fff9',
-  },
-  avatarContainer: {
-    position: 'relative',
-  },
-  liveBadge: {
-    position: 'absolute',
-    top: -2,
-    right: -2,
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: '#4CAF50',
-    borderWidth: 2,
-    borderColor: '#fff',
-  },
-  content: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: 6,
-    flexWrap: 'wrap',
-  },
-  userName: {
-    fontSize: 16,
-    fontWeight: '600',
-    color: '#333',
-    maxWidth: '60%',
-  },
-  statusBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginLeft: 8,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: '#f5f5f5',
-  },
-  statusBadgeLive: {
-    backgroundColor: '#e8f5e9',
-  },
-  statusDot: {
-    width: 6,
-    height: 6,
-    borderRadius: 3,
-    marginRight: 4,
-  },
-  statusText: {
-    fontSize: 12,
-    color: '#666',
-    fontWeight: '500',
-  },
-  statusTextLive: {
-    color: '#4CAF50',
-  },
-  subtitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    flexWrap: 'wrap',
-  },
-  siteInfo: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginRight: 8,
-  },
-  siteLogo: {
-    width: 16,
-    height: 16,
-    marginRight: 4,
-    borderRadius: 2,
-  },
-  siteName: {
-    fontSize: 12,
-    color: '#999',
-  },
-  playingBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: '#e3f2fd',
-    gap: 4,
-  },
-  playingText: {
-    fontSize: 12,
-    color: '#3498db',
-    fontWeight: '500',
-  },
-  liveTimeBadge: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 12,
-    backgroundColor: '#e8f5e9',
-    gap: 4,
-  },
-  liveTimeText: {
-    fontSize: 12,
-    color: '#4CAF50',
-    fontWeight: '500',
-  },
-  trailing: {
-    width: 48,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  playingIndicator: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-    backgroundColor: '#e3f2fd',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-  removeButton: {
-    padding: 4,
-  },
-  removeButtonInner: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor: '#f5f5f5',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-});
-
-export default FollowUserItem;
+const createStyles = (c: ThemeColors) =>
+  StyleSheet.create({
+    container: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      minHeight: 72,
+      paddingLeft: 16,
+      paddingRight: 4,
+      paddingVertical: 8,
+    },
+    avatar: { width: 48, height: 48 },
+    content: { flex: 1, marginLeft: 16, marginRight: 16 },
+    titleRow: {
+      flexDirection: 'row',
+      alignItems: 'center',
+      flexWrap: 'wrap',
+      minHeight: 24,
+    },
+    userName: {
+      fontSize: 16,
+      lineHeight: 24,
+      letterSpacing: 0.5,
+      fontWeight: '400',
+      color: c.onSurface,
+      flexShrink: 1,
+    },
+    status: { flexDirection: 'row', alignItems: 'center', marginLeft: 12 },
+    dot: { width: 8, height: 8, borderRadius: 12, marginRight: 4 },
+    statusText: { fontSize: 12, lineHeight: 18, letterSpacing: 0.5 },
+    subtitle: {
+      top: 1,
+      flexDirection: 'row',
+      flexWrap: 'wrap',
+      alignItems: 'flex-start',
+      minHeight: 20,
+      rowGap: 1,
+    },
+    siteLogo: { width: 20, height: 20, marginRight: 4 },
+    siteName: {
+      fontSize: 12,
+      lineHeight: 120 / 7,
+      letterSpacing: 0.25,
+      color: '#9e9e9e',
+    },
+    playingText: {
+      marginLeft: 8,
+      fontSize: 12,
+      lineHeight: 120 / 7,
+      letterSpacing: 0.25,
+      color: c.primary,
+      fontWeight: 'bold',
+    },
+    liveTime: {
+      marginLeft: 8,
+      fontSize: 12,
+      lineHeight: 120 / 7,
+      letterSpacing: 0.25,
+      color: '#9e9e9e',
+    },
+    removeButton: {
+      width: 48,
+      height: 48,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+    playingTrailing: {
+      width: 64,
+      alignItems: 'center',
+      justifyContent: 'center',
+    },
+  });
